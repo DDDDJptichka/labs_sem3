@@ -351,7 +351,7 @@ TEST(TestTree, reduce_sum){
     tree.add(5);
     tree.add(15);
 
-    int res = tree.reduce(0, [](int a, int b){return a + b;});
+    int res = tree.reduce<int>(0, [](int a, int b){return a + b;});
 
     EXPECT_EQ(res, 30);
 
@@ -365,7 +365,7 @@ TEST(TestTree, reduce_mult){
     tree.add(3);
     tree.add(4);
 
-    int res = tree.reduce(1, [](int a, int b){return a * b;});
+    int res = tree.reduce<int>(1, [](int a, int b){return a * b;});
 
     EXPECT_EQ(res, 24);
 
@@ -375,7 +375,7 @@ TEST(TestTree, reduce_empty){
 
     Tree<int> tree;
 
-    int res = tree.reduce(1, [](int a, int b){return a + b;});
+    int res = tree.reduce<int>(1, [](int a, int b){return a + b;});
 
     EXPECT_EQ(res, 1);
 
@@ -389,7 +389,7 @@ TEST(TestTree, reduce_2){
     tree.add(3);
     tree.add(7);
 
-    int res = tree.reduce(0, [](int a, int b){return a * 10 + b;});
+    int res = tree.reduce<int>(0, [](int a, int b){return a * 10 + b;});
 
     EXPECT_EQ(res, 537);
 
@@ -403,7 +403,7 @@ TEST(TestTree, reduce_different_type){
     tree.add(20);
     tree.add(30);
 
-    std::string res = tree.reduce(std::string(""), [](const std::string& a, int b){
+    std::string res = tree.reduce<std::string>(std::string(""), [](const std::string& a, int b){
 
         return a + std::to_string(b) + " ";
 

@@ -484,7 +484,7 @@ template <typename T, class Compare = std::less<>> class Tree : public ICollecti
 
         }
 
-        template <typename A, typename Func> Tree<A, Compare> map(Func f) const{
+        template <typename A> Tree<A, Compare> map(const std::function<A(const T&)>& f)const{
 
             Tree<A, Compare> res(cmp);
 
@@ -496,7 +496,7 @@ template <typename T, class Compare = std::less<>> class Tree : public ICollecti
 
         }
 
-        template <typename Func> Tree<T> where(Func f) const{
+        Tree where(const std::function<bool(const T&)>& f) const{
 
             Tree<T> res(cmp);
 
@@ -516,7 +516,7 @@ template <typename T, class Compare = std::less<>> class Tree : public ICollecti
 
         }
 
-        template <typename A, typename Func> A reduce(const A& start_value, Func f) const{
+        template <typename A> A reduce(const A& start_value, const std::function<A(A, const T&)>& f) const{
 
             A res = start_value;
 
@@ -527,7 +527,7 @@ template <typename T, class Compare = std::less<>> class Tree : public ICollecti
 
         }
 
-        Tree<T> get_subtree(const T& root_value) const{
+        Tree get_subtree(const T& root_value) const{
 
             Tree<T> subtree(cmp);
 
@@ -552,7 +552,7 @@ template <typename T, class Compare = std::less<>> class Tree : public ICollecti
 
         }
 
-        static Tree<T> from_string(const std::string& str, const Compare& comp = Compare()){
+        static Tree from_string(const std::string& str, const Compare& comp = Compare()){
 
             Tree<T> res(comp);
             std::istringstream stream(str);

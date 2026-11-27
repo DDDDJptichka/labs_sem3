@@ -242,7 +242,7 @@ int main(){
                     
                     long long sum;
 
-                    double time = operation_time([&sum, &tree](){sum = tree.reduce(0LL, [](long long res, int x){return res + x;});});
+                    double time = operation_time([&sum, &tree](){sum = tree.reduce<long long int>(0LL, [](long long res, int x){return res + x;});});
 
                     std::cout << "Сумма элементов: " << sum << '\n';
                     std::cout << "Время: " << time << " мкс\n";

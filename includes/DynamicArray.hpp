@@ -164,6 +164,26 @@ template <class T> class DynamicArray{
 
         }
 
+        DynamicArray<T>& operator=(DynamicArray<T>&& other) noexcept{
+
+            if (this == &other){
+
+                return *this;
+
+            }
+
+            delete[] data;
+
+            data = other.data;
+            size = other.size;
+
+            other.data = nullptr;
+            other.size = 0;
+
+            return *this;
+
+        }
+
         DynamicArray<T> operator+(const DynamicArray<T> &other) const{
 
             DynamicArray<T> res_arr(*this);

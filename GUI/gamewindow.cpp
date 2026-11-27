@@ -48,7 +48,7 @@ void GameWindow::paintEvent(QPaintEvent* event){
 
     }
 
-    ListSequence<Position> positions = board.get_occupied_pos();
+    ArraySequence<Position> positions = board.get_occupied_pos();
     size_t count = positions.get_length();
 
     for (size_t i = 0; i < count; ++i){

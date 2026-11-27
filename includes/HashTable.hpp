@@ -3,20 +3,21 @@
 #include <cstddef>
 
 #include "ListSequence.hpp"
+#include "ArraySequence.hpp"
 #include "IDictionary.hpp"
 
 template <class TKey, class TElement> class HashTable : public IDictionary<TKey, TElement>{
 
     private:
 
-        std::unique_ptr<ListSequence<std::pair<TKey, TElement>>[]> buckets;
+        ArraySequence<ArraySequence<std::pair<TKey, TElement>>> buckets;
         size_t count;
         size_t bucket_count;
         size_t (*hash_function)(TKey);
 
         void rehash(size_t new_bucket_count){
 
-            auto new_buckets = std::make_unique<ListSequence<std::pair<TKey, TElement>>[]>(new_bucket_count);
+            ArraySequence<ArraySequence<std::pair<TKey, TElement>>> new_buckets(new_bucket_count);
 
             for (size_t i = 0; i < bucket_count; ++i){
 
@@ -24,9 +25,8 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
                 for (size_t j = 0; j < len; ++j){
 
-                    auto& elem = buckets[i][j];
+                    auto &elem = buckets[i][j];
                     size_t index = hash_function(elem.first) % new_bucket_count;
-
                     new_buckets[index].append(elem);
 
                 }
@@ -52,7 +52,7 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
             this->hash_function = hash_function;
             this->count = 0;
 
-            buckets = std::make_unique<ListSequence<std::pair<TKey, TElement>>[]>(bucket_count);
+            buckets = ArraySequence<ArraySequence<std::pair<TKey, TElement>>>(bucket_count);
 
         }
 
@@ -148,9 +148,9 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
         }
 
-        ListSequence<TKey> get_keys() const{
+        ArraySequence<TKey> get_keys() const{
 
-            ListSequence<TKey> keys;
+            ArraySequence<TKey> keys;
 
             for (size_t i = 0; i < bucket_count; ++i){
 

@@ -149,7 +149,7 @@ class Bot{
 
             Cell enemy = !bot_cell;
             
-            ListSequence<Position> poss_moves = board.get_possible_moves();
+            ArraySequence<Position> poss_moves = board.get_possible_moves();
             size_t count = poss_moves.get_length();
             long long int res = 0; 
 
@@ -173,7 +173,7 @@ class Bot{
             }
 
             Cell curr = maxi ? bot_cell : !bot_cell;
-            ListSequence<Position> poss_moves = board.get_possible_moves();
+            ArraySequence<Position> poss_moves = board.get_possible_moves();
             size_t count = poss_moves.get_length();
             long long int best = maxi ? -INF : INF;
 
@@ -223,7 +223,7 @@ class Bot{
 
         Position find_best_move(Board& board, bool use_a_b = true){
 
-            ListSequence<Position> poss_moves = board.get_possible_moves();
+            ArraySequence<Position> poss_moves = board.get_possible_moves();
             size_t len = poss_moves.get_length();
 
             Position best_pos;

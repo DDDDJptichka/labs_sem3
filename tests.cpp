@@ -1295,7 +1295,7 @@ TEST(TestBoard, get_keys_empty){
 
     HashTable<Position, Cell> table(position_hash, 9);
 
-    EXPECT_EQ(table.get_keys(), ListSequence<Position>{});
+    EXPECT_EQ(table.get_keys(), ArraySequence<Position>{});
 
 }
 
@@ -1303,7 +1303,7 @@ TEST(TestBoard, get_keys_from_empty_board){
 
     Board board(position_hash, 9);
 
-    EXPECT_EQ(board.get_possible_moves(), ListSequence<Position>{Position(0, 0)});
+    EXPECT_EQ(board.get_possible_moves(), ArraySequence<Position>{Position(0, 0)});
 
 }
 
@@ -1312,7 +1312,7 @@ TEST(TestBoard, get_keys_from_not_empty_board){
     Board board(position_hash, 9);
     board.make_move(Position(0, 0), Cell::X);
 
-    ListSequence<Position> poss_moves = board.get_possible_moves();
+    ArraySequence<Position> poss_moves = board.get_possible_moves();
     size_t len = poss_moves.get_length();
 
     for (size_t i = 0; i < len; ++i){
@@ -1516,7 +1516,7 @@ TEST(TestBot, minimax_2){
     board.make_move(Position(0, 1), Cell::X);
     board.make_move(Position(1, 1), Cell::O);
 
-    ListSequence<Position> moves = board.get_possible_moves();
+    ArraySequence<Position> moves = board.get_possible_moves();
 
     long long int expected = -INF;
 
@@ -1543,7 +1543,7 @@ TEST(TestBot, minimax_3){
     board.make_move(Position(0, 1), Cell::X);
     board.make_move(Position(1, 1), Cell::O);
 
-    ListSequence<Position> moves = board.get_possible_moves();
+    ArraySequence<Position> moves = board.get_possible_moves();
 
     long long int expected = INF;
 
@@ -1652,7 +1652,7 @@ TEST(TestTable, get_occupied_pos_1){
     Board board(position_hash, 9);
     board.make_move(Position(3, 3), Cell::X);
 
-    ListSequence<Position> list = board.get_occupied_pos();
+    ArraySequence<Position> list = board.get_occupied_pos();
 
     EXPECT_EQ(list[0], Position(3, 3));
 
@@ -1665,7 +1665,7 @@ TEST(TestTable, get_occupied_pos_2){
     board.make_move(Position(1, 1), Cell::O);
     board.make_move(Position(3, 3), Cell::X);
 
-    ListSequence<Position> list = board.get_occupied_pos();
+    ArraySequence<Position> list = board.get_occupied_pos();
 
     EXPECT_EQ(list[0], Position(3, 3));
     EXPECT_EQ(list[1], Position(1, 1));

@@ -173,11 +173,11 @@ class Board{
 
         }
 
-        ListSequence<Position> get_possible_moves() const{
+        ArraySequence<Position> get_possible_moves() const{
 
             if (board.get_count() == 0){
 
-                ListSequence<Position> moves;
+                ArraySequence<Position> moves;
                 moves.append(Position(0, 0));
 
                 return moves;
@@ -200,7 +200,7 @@ class Board{
 
         }
 
-        ListSequence<Position> get_occupied_pos() const{
+        ArraySequence<Position> get_occupied_pos() const{
 
             return board.get_keys();
 

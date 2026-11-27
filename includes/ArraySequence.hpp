@@ -1,5 +1,7 @@
 #pragma once
 
+#include <initializer_list>
+
 #include "DynamicArray.hpp"
 #include "Sequence.hpp"
 
@@ -94,6 +96,19 @@ template <class T> class ArraySequence : public Sequence<T>{
         ArraySequence(const DynamicArray<T> &arr) : array(arr), size(arr.get_size()){}
 
         ArraySequence(const ArraySequence<T> &another) : array(another.array), size(another.size){}
+
+        ArraySequence(std::initializer_list<T> items) : array(items.size()), size(items.size()){
+
+            size_t i = 0;
+
+            for (auto& item : items){
+
+                array[i] = item;
+                ++i;
+
+            }
+
+        }
 
         ~ArraySequence() override{}
 
@@ -285,6 +300,23 @@ template <class T> class ArraySequence : public Sequence<T>{
 
         }
 
+        ArraySequence<T>& operator=(ArraySequence<T>&& other) noexcept{
+
+            if (this == &other){
+
+                return *this;
+
+            }
+
+            array = std::move(other.array);
+            size = other.size;
+
+            other.size = 0;
+
+            return *this;
+
+        }
+
         ArraySequence<T> operator+(const ArraySequence<T> &other) const{
 
             ArraySequence<T> new_seq(size + other.size);
@@ -321,6 +353,28 @@ template <class T> class ArraySequence : public Sequence<T>{
 
             return array.get_size();
 
-        }        
+        }
+
+        bool operator==(const ArraySequence<T>& another) const{
+
+            if (size != another.size){
+
+                return false;
+
+            }
+
+            for (size_t i = 0; i < size; ++i){
+
+                if (array[i] != another.array[i]){
+
+                    return false;
+
+                }
+
+            }
+
+            return true;
+
+        }
 
 };

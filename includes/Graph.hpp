@@ -200,4 +200,21 @@ template <typename T, typename E> requires std::equality_comparable<E> class Gra
 
         }
 
+        ArraySequence<std::pair<size_t, T>> get_vertices() const{
+
+            ArraySequence<std::pair<size_t, T>> vrt_values;
+            ArraySequence<size_t> vrt_keys = vertices.get_keys();
+
+            size_t vrt_keys_count = get_vertex_count();
+
+            for (size_t i = 0; i < vrt_keys_count; ++i){
+
+                vrt_values.append(std::make_pair(vrt_keys[i], vertices[vrt_keys[i]]));
+
+            }
+
+            return vrt_values;
+
+        }
+
 };

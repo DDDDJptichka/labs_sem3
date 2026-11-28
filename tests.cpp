@@ -953,3 +953,72 @@ TEST(TestGraph, GetMissingVertex){
     EXPECT_THROW(const_graph.get_vertex(999), vertex_doesnt_exist);
 
 }
+
+TEST(TestGraph, GetVertices){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    auto c = graph.add_vertex(30);
+
+    ArraySequence<std::pair<size_t, int>> vertices = graph.get_vertices();
+    size_t vert_len = graph.get_vertex_count();
+
+    EXPECT_EQ(vert_len, 3);
+
+    for (size_t i = 0; i < vert_len; ++i){
+
+        EXPECT_TRUE(graph.contains_vertex(vertices[i].first));
+        EXPECT_EQ(vertices[i].second, graph.get_vertex(vertices[i].first));
+
+    }
+
+}
+
+TEST(TestGraph, GetVerticesFromEmptyGraph){
+
+    Graph<int, int> graph;
+
+    EXPECT_EQ(graph.get_vertices().get_length(), 0);
+
+}
+
+TEST(TestGraph, GetVerticesAfterRemove){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    auto c = graph.add_vertex(30);
+
+    graph.remove_vertex(b);
+
+    auto vertices = graph.get_vertices();
+
+    EXPECT_EQ(vertices.get_length(), 2);
+
+    for (size_t i = 0; i < vertices.get_length(); ++i){
+
+        EXPECT_NE(vertices[i].first, b);
+        EXPECT_TRUE(graph.contains_vertex(vertices[i].first));
+        EXPECT_EQ(vertices[i].second, graph.get_vertex(vertices[i].first));
+
+    }
+
+}
+
+TEST(TestGraph, GetVerticesCopy){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+
+    auto vertices = graph.get_vertices();
+
+    vertices[a].second = 100;
+
+    EXPECT_EQ(graph.get_vertex(a), 10);
+    EXPECT_EQ(vertices[0].second, 100);
+
+}

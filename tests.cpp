@@ -1,20 +1,18 @@
 #include <gtest/gtest.h>
-
-#include "includes/DynamicArray.hpp"
-#include "includes/ArraySequence.hpp"
-#include "includes/HashTable.hpp"
-
-#define INF 1000000000000000
-#define WIN 1000000000000001
-#define LOSE -1000000000000001
-
-#include <gtest/gtest.h>
 #include <memory>
 #include <string>
 
 #include "includes/DynamicArray.hpp"
 #include "includes/ArraySequence.hpp"
+#include "includes/HashTable.hpp"
+#include "Includes/Graph.hpp"
+#include "Includes/Command.hpp"
 
+struct NonComparableEdge{
+    
+    int value;
+
+};
 
 TEST(DynamicArrayTest, EmptyArray){
 
@@ -366,5 +364,410 @@ TEST(ArraySequenceTest, GetAndSet){
     EXPECT_EQ(seq.get(0), 10);
     EXPECT_EQ(seq.get(1), 20);
     EXPECT_EQ(seq.get(2), 30);
+
+}
+
+TEST(TestGraph, CreateEmptyGraph){
+    
+    Graph<int, int> graph;
+
+    EXPECT_EQ(graph.get_vertex_count(), 0);
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+}
+
+TEST(TestGraph, AddVertices){
+   
+    Graph<int, int> graph;
+
+    EXPECT_EQ(graph.add_vertex(10), 0);
+    EXPECT_EQ(graph.add_vertex(20), 1);
+    EXPECT_EQ(graph.add_vertex(30), 2);
+    EXPECT_EQ(graph.get_vertex_count(), 3);
+
+}
+
+TEST(TestGraph, AddVerticesWithEqualValues){
+    
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(10);
+
+    EXPECT_NE(a, b);
+    EXPECT_EQ(graph.get_vertex_count(), 2);
+    EXPECT_NO_THROW(graph.add_edge(a, b, 7));
+    EXPECT_EQ(graph.get_edge_count(), 1);
+
+}
+
+TEST(TestGraph, VertexIdIsNotReused){
+    
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    graph.remove_vertex(a);
+    auto c = graph.add_vertex(30);
+
+    EXPECT_EQ(c, 2);
+    EXPECT_NE(c, a);
+    EXPECT_NE(c, b);
+    EXPECT_EQ(graph.get_vertex_count(), 2);
+    EXPECT_THROW(graph.add_edge(c, a, 1), vertex_doesnt_exist);
+
+}
+
+TEST(TestGraph, DirectedEdge){
+    
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    graph.add_edge(a, b, 5);
+
+    EXPECT_THROW(graph.remove_edge(b, a, 5), edge_doesnt_exist);
+    EXPECT_EQ(graph.get_edge_count(), 1);
+    EXPECT_NO_THROW(graph.remove_edge(a, b, 5));
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+}
+
+TEST(TestGraph, SelfLoop){
+    
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+
+    EXPECT_NO_THROW(graph.add_edge(a, a, 5));
+    EXPECT_EQ(graph.get_edge_count(), 1);
+    EXPECT_EQ(graph.get_vertex_count(), 1);
+
+    graph.remove_edge(a, a, 5);
+    EXPECT_EQ(graph.get_edge_count(), 0);
+    EXPECT_EQ(graph.get_vertex_count(), 1);
+
+}
+
+TEST(TestGraph, AddIdenticalEdges){
+    
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+
+    graph.add_edge(a, b, 5);
+    graph.add_edge(a, b, 5);
+
+    EXPECT_EQ(graph.get_edge_count(), 2);
+    EXPECT_NO_THROW(graph.remove_edge(a, b, 5));
+    EXPECT_EQ(graph.get_edge_count(), 1);
+    EXPECT_NO_THROW(graph.remove_edge(a, b, 5));
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+}
+
+TEST(TestGraph, AddEdgeWithMissingVertex){
+    
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+
+    EXPECT_THROW(graph.add_edge(999, a, 5), vertex_doesnt_exist);
+    EXPECT_THROW(graph.add_edge(a, 999, 5), vertex_doesnt_exist);
+    EXPECT_EQ(graph.get_edge_count(), 0);
+    EXPECT_EQ(graph.get_vertex_count(), 1);
+
+}
+
+TEST(TestGraph, RemoveEdge){
+
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    graph.add_edge(a, b, 5);
+
+    EXPECT_NO_THROW(graph.remove_edge(a, b, 5));
+    EXPECT_EQ(graph.get_edge_count(), 0);
+    EXPECT_EQ(graph.get_vertex_count(), 2);
+    EXPECT_THROW(graph.remove_edge(a, b, 5), edge_doesnt_exist);
+
+}
+
+TEST(TestGraph, RemoveSpecificParallelEdge){
+
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    graph.add_edge(a, b, 5);
+    graph.add_edge(a, b, 6);
+    graph.add_edge(a, b, 7);
+
+    EXPECT_EQ(graph.get_edge_count(), 3);
+
+    EXPECT_NO_THROW(graph.remove_edge(a, b, 6));
+    EXPECT_EQ(graph.get_edge_count(), 2);
+    EXPECT_THROW(graph.remove_edge(a, b, 6), edge_doesnt_exist);
+    EXPECT_NO_THROW(graph.remove_edge(a, b, 5));
+    EXPECT_NO_THROW(graph.remove_edge(a, b, 7));
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+}
+
+TEST(TestGraph, RemoveEdgeDoesNotRemoveReverseEdge){
+
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    graph.add_edge(a, b, 5);
+    graph.add_edge(b, a, 5);
+
+    graph.remove_edge(a, b, 5);
+    EXPECT_EQ(graph.get_edge_count(), 1);
+    EXPECT_NO_THROW(graph.remove_edge(b, a, 5));
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+}
+
+TEST(TestGraph, RemoveEdgeWithMissingVertex){
+
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+
+    EXPECT_THROW(graph.remove_edge(999, a, 5), vertex_doesnt_exist);
+    EXPECT_THROW(graph.remove_edge(a, 999, 5), vertex_doesnt_exist);
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+}
+
+TEST(TestGraph, RemoveMissingEdge){
+
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    auto c = graph.add_vertex(30);
+
+    EXPECT_THROW(graph.remove_edge(a, b, 5), edge_doesnt_exist);
+
+    graph.add_edge(a, b, 5);
+
+    EXPECT_THROW(graph.remove_edge(a, b, 99), edge_doesnt_exist);
+    EXPECT_THROW(graph.remove_edge(a, c, 5), edge_doesnt_exist);
+    EXPECT_EQ(graph.get_edge_count(), 1);
+
+    graph.remove_edge(a, b, 5);
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+}
+
+TEST(TestGraph, RemoveIsolatedVertex){
+
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+
+    EXPECT_NO_THROW(graph.remove_vertex(a));
+    EXPECT_EQ(graph.get_vertex_count(), 0);
+    EXPECT_EQ(graph.get_edge_count(), 0);
+    EXPECT_THROW(graph.remove_vertex(a), vertex_doesnt_exist);
+
+}
+
+TEST(TestGraph, RemoveMissingVertex){
+
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    graph.add_edge(a, b, 5);
+
+    EXPECT_THROW(graph.remove_vertex(999), vertex_doesnt_exist);
+    EXPECT_EQ(graph.get_vertex_count(), 2);
+    EXPECT_EQ(graph.get_edge_count(), 1);
+
+}
+
+TEST(TestGraph, RemoveVertexWithOutgoingEdges){
+
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    auto c = graph.add_vertex(30);
+    graph.add_edge(a, b, 5);
+    graph.add_edge(a, c, 6);
+    graph.add_edge(b, c, 7);
+
+    graph.remove_vertex(a);
+    EXPECT_EQ(graph.get_vertex_count(), 2);
+    EXPECT_EQ(graph.get_edge_count(), 1);
+    EXPECT_NO_THROW(graph.remove_edge(b, c, 7));
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+}
+
+TEST(TestGraph, RemoveVertexWithIncomingEdges){
+
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    auto c = graph.add_vertex(30);
+    graph.add_edge(a, b, 5);
+    graph.add_edge(c, b, 6);
+    graph.add_edge(a, c, 7);
+
+    graph.remove_vertex(b);
+    EXPECT_EQ(graph.get_vertex_count(), 2);
+    EXPECT_EQ(graph.get_edge_count(), 1);
+    EXPECT_NO_THROW(graph.remove_edge(a, c, 7));
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+}
+
+TEST(TestGraph, RemoveVertexWithConsecutiveParallelIncomingEdges){
+
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    auto c = graph.add_vertex(30);
+    graph.add_edge(a, b, 1);
+    graph.add_edge(a, b, 2);
+    graph.add_edge(a, b, 3);
+    graph.add_edge(a, c, 4);
+    graph.add_edge(a, b, 5);
+
+    graph.remove_vertex(b);
+    EXPECT_EQ(graph.get_vertex_count(), 2);
+    EXPECT_EQ(graph.get_edge_count(), 1);
+    EXPECT_NO_THROW(graph.remove_edge(a, c, 4));
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+}
+
+TEST(TestGraph, RemoveVertexWithSelfLoopAndOtherEdges){
+
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    auto c = graph.add_vertex(30);
+    graph.add_edge(a, a, 1);
+    graph.add_edge(a, a, 2);
+    graph.add_edge(a, b, 3);
+    graph.add_edge(c, a, 4);
+    graph.add_edge(b, c, 5);
+
+    graph.remove_vertex(a);
+    EXPECT_EQ(graph.get_vertex_count(), 2);
+    EXPECT_EQ(graph.get_edge_count(), 1);
+    EXPECT_NO_THROW(graph.remove_edge(b, c, 5));
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+}
+
+TEST(TestGraph, RemoveVertexAfterIdGap){
+
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    auto c = graph.add_vertex(30);
+    auto d = graph.add_vertex(40);
+    graph.remove_vertex(b);
+    graph.add_edge(c, a, 1);
+    graph.add_edge(d, a, 2);
+    graph.add_edge(c, d, 3);
+
+    graph.remove_vertex(a);
+    EXPECT_EQ(graph.get_vertex_count(), 2);
+    EXPECT_EQ(graph.get_edge_count(), 1);
+    EXPECT_NO_THROW(graph.remove_edge(c, d, 3));
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+}
+
+TEST(TestGraph, RemoveAllVertices){
+
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    graph.add_edge(a, b, 1);
+    graph.add_edge(b, a, 2);
+    graph.add_edge(b, b, 3);
+
+    graph.remove_vertex(a);
+    graph.remove_vertex(b);
+
+    EXPECT_EQ(graph.get_vertex_count(), 0);
+    EXPECT_EQ(graph.get_edge_count(), 0);
+    auto c = graph.add_vertex(30);
+    EXPECT_EQ(c, 2);
+    EXPECT_NO_THROW(graph.add_edge(c, c, 4));
+    EXPECT_EQ(graph.get_edge_count(), 1);
+
+}
+
+TEST(TestGraph, CustomVertexAndEdgeTypes){
+
+    Graph<std::string, Command> graph;
+    auto a = graph.add_vertex("S0");
+    auto b = graph.add_vertex("S1");
+
+    Command cmd1{'a', 'b', Direction::R};
+    Command cmd2{'b', 'b', Direction::R};
+    Command cmd3{'a', 'a', Direction::R};
+    Command cmd4{'a', 'b', Direction::L};
+
+    graph.add_edge(a, b, cmd1);
+    graph.add_edge(a, b, cmd2);
+    graph.add_edge(a, b, cmd3);
+    graph.add_edge(a, b, cmd4);
+
+    EXPECT_NO_THROW(graph.remove_edge(a, b, cmd1));
+    EXPECT_THROW(graph.remove_edge(a, b, cmd1), edge_doesnt_exist);
+    EXPECT_EQ(graph.get_edge_count(), 3);
+    EXPECT_NO_THROW(graph.remove_edge(a, b, cmd2));
+    EXPECT_NO_THROW(graph.remove_edge(a, b, cmd3));
+    EXPECT_NO_THROW(graph.remove_edge(a, b, cmd4));
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+}
+
+TEST(TestGraph, EdgeWithoutEqualityOperator){
+
+    Graph<int, NonComparableEdge> graph;
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    graph.add_edge(a, b, NonComparableEdge(5));
+
+    EXPECT_EQ(graph.get_edge_count(), 1);
+    EXPECT_NO_THROW(graph.remove_vertex(b));
+    EXPECT_EQ(graph.get_edge_count(), 0);
+    EXPECT_EQ(graph.get_vertex_count(), 1);
+
+}
+
+TEST(TestGraph, ManyVerticesAndEdges){
+
+    Graph<int, int> graph;
+    size_t n = 512;
+
+    for (size_t i = 0; i < n; ++i){
+        
+        EXPECT_EQ(graph.add_vertex(i), i);
+    
+    }
+
+    for (size_t i = 0; i < n; ++i){
+        
+        graph.add_edge(i, (i + 1) % n, i);
+    
+    }
+
+    EXPECT_EQ(graph.get_vertex_count(), n);
+    EXPECT_EQ(graph.get_edge_count(), n);
+
+    graph.remove_vertex(0);
+    EXPECT_EQ(graph.get_vertex_count(), n - 1);
+    EXPECT_EQ(graph.get_edge_count(), n - 2);
+
+    for (size_t i = 1; i + 1 < n; ++i){
+        
+        EXPECT_NO_THROW(graph.remove_edge(i, i + 1, i));
+    
+    }
+
+    EXPECT_EQ(graph.get_edge_count(), 0);
 
 }

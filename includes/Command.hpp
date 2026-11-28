@@ -16,4 +16,6 @@ struct Command{
     char32_t write;
     Direction move;
 
+    bool operator==(const Command& another) const = default;
+
 };

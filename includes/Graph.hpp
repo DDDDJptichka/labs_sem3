@@ -1,5 +1,7 @@
 #pragma once
 
+#include <concepts>
+
 #include "HashTable.hpp"
 
 template <typename T, typename E> class Graph{
@@ -13,6 +15,12 @@ template <typename T, typename E> class Graph{
 
         };
 
+        static size_t graph_hash(const size_t id){
+
+            return id;
+
+        }
+
         HashTable<size_t, T> vertices;
         HashTable<size_t, ArraySequence<Edge>> adjacency;
         size_t next_id = 0;
@@ -20,9 +28,11 @@ template <typename T, typename E> class Graph{
 
     public:
 
+        Graph(size_t bucket_count = 128) : vertices(graph_hash, 128), adjacency(graph_hash, 128){}
+
         size_t add_vertex(const T& value){
 
-            size_t id = ++next_id;
+            size_t id = next_id++;
 
             vertices.add(id, value);
             adjacency.add(id, ArraySequence<Edge>());
@@ -33,7 +43,100 @@ template <typename T, typename E> class Graph{
 
         void add_edge(size_t from, size_t to, const E& value){
 
-            
+            if (!(vertices.contains_key(from) && vertices.contains_key(to))){
+
+                throw vertex_doesnt_exist("One of the vertices doesn`t exist");
+
+            }
+
+            adjacency[from].append(Edge(to, value));
+            ++adjacency_count;
+
+        }
+
+        void remove_vertex(size_t id){
+
+            if (!vertices.contains_key(id)){
+
+                throw vertex_doesnt_exist("One of the vertices doesn`t exist");
+
+            }
+
+            if (adjacency.contains_key(id)){
+
+                adjacency_count -= adjacency[id].get_length();
+                adjacency.remove(id);
+
+            }
+
+            for (size_t i = 0; i < next_id; ++i){
+
+                if (adjacency.contains_key(i)){
+
+                    ArraySequence<Edge>& i_edges = adjacency[i];
+
+                    for (int j = 0; j < i_edges.get_length(); ++j){
+
+                        if (i_edges[j].id_to == id){
+
+                            i_edges.remove_at(j);
+                            --adjacency_count;
+                            --j;
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+            vertices.remove(id);
+
+        }
+
+        void remove_edge(size_t from, size_t to, const E& value) requires std::equality_comparable<E>{
+
+            if (!(vertices.contains_key(from) && vertices.contains_key(to))){
+
+                throw vertex_doesnt_exist("One of the vertices doesn`t exist");
+
+            }
+
+            if (!adjacency.contains_key(from)){
+
+                throw edge_doesnt_exist("Edge doesn`t exist");
+
+            }
+
+            ArraySequence<Edge>& from_edges = adjacency[from];
+            size_t from_edges_count = from_edges.get_length();
+
+            for (size_t i = 0; i < from_edges_count; ++i){
+
+                if ((from_edges[i].id_to == to) && (from_edges[i].value == value)){
+
+                    from_edges.remove_at(i);
+                    --adjacency_count;
+                    return;
+
+                }
+
+            }
+
+            throw edge_doesnt_exist("Edge doesn`t exist");
+
+        }
+
+        size_t get_vertex_count() const{
+
+            return vertices.get_count();
+
+        }
+
+        size_t get_edge_count() const{
+
+            return adjacency_count;
 
         }
 

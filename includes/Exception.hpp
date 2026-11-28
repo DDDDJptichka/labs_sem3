@@ -76,3 +76,19 @@ class invalid_capacity : public exception{
         explicit invalid_capacity(const std::string &msg) : exception(msg){}
 
 };
+
+class vertex_doesnt_exist : public exception{
+
+    public:
+
+        explicit vertex_doesnt_exist(const std::string &msg) : exception(msg){}
+
+};
+
+class edge_doesnt_exist : public exception{
+
+    public:
+
+        explicit edge_doesnt_exist(const std::string &msg) : exception(msg){}
+
+};

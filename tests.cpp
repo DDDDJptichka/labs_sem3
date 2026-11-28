@@ -890,3 +890,66 @@ TEST(TestGraph, ContainsEdgeAfterVertexRemoval){
     EXPECT_TRUE(graph.contains_edge(a, c, 15));
 
 }
+
+TEST(TestGraph, GetVertex){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+
+    EXPECT_EQ(graph.get_vertex(a), 10);
+    EXPECT_EQ(graph.get_vertex(b), 20);
+
+}
+
+TEST(TestGraph, GetVertexByReference){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+
+    auto& value = graph.get_vertex(a);
+    value = 100;
+
+    EXPECT_EQ(graph.get_vertex(a), 100);
+
+}
+
+TEST(TestGraph, GetVertexByValue){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+
+    auto value = graph.get_vertex(a);
+    value = 100;
+
+    EXPECT_EQ(graph.get_vertex(a), 10);
+    EXPECT_EQ(value, 100);
+
+}
+
+TEST(TestGraph, GetConstVertex){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+
+    const auto& const_graph = graph;
+
+    EXPECT_EQ(const_graph.get_vertex(a), 10);
+
+}
+
+TEST(TestGraph, GetMissingVertex){
+
+    Graph<int, int> graph;
+
+    EXPECT_THROW(graph.get_vertex(999), vertex_doesnt_exist);
+
+    const auto& const_graph = graph;
+
+    EXPECT_THROW(const_graph.get_vertex(999), vertex_doesnt_exist);
+
+}

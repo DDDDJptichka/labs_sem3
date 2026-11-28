@@ -176,4 +176,28 @@ template <typename T, typename E> requires std::equality_comparable<E> class Gra
 
         }
 
+        T& get_vertex(size_t id){
+
+            if (!(contains_vertex(id))){
+
+                throw vertex_doesnt_exist("One of the vertices doesn`t exist");
+
+            }
+
+            return vertices.get(id);
+
+        }
+
+        const T& get_vertex(size_t id) const{
+
+            if (!(contains_vertex(id))){
+
+                throw vertex_doesnt_exist("One of the vertices doesn`t exist");
+
+            }
+
+            return vertices.get(id);
+
+        }
+
 };

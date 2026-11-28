@@ -724,20 +724,6 @@ TEST(TestGraph, CustomVertexAndEdgeTypes){
 
 }
 
-TEST(TestGraph, EdgeWithoutEqualityOperator){
-
-    Graph<int, NonComparableEdge> graph;
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    graph.add_edge(a, b, NonComparableEdge(5));
-
-    EXPECT_EQ(graph.get_edge_count(), 1);
-    EXPECT_NO_THROW(graph.remove_vertex(b));
-    EXPECT_EQ(graph.get_edge_count(), 0);
-    EXPECT_EQ(graph.get_vertex_count(), 1);
-
-}
-
 TEST(TestGraph, ManyVerticesAndEdges){
 
     Graph<int, int> graph;
@@ -769,5 +755,138 @@ TEST(TestGraph, ManyVerticesAndEdges){
     }
 
     EXPECT_EQ(graph.get_edge_count(), 0);
+
+}
+
+TEST(TestGraph, ContainesVertex){
+
+    Graph<int, int> graph;
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+
+    EXPECT_TRUE(graph.contains_vertex(a));
+    EXPECT_TRUE(graph.contains_vertex(b));
+
+    graph.remove_vertex(a);
+    graph.remove_vertex(b);
+
+    EXPECT_FALSE(graph.contains_vertex(a));
+    EXPECT_FALSE(graph.contains_vertex(b));
+
+}
+
+TEST(TestGraph, ContainesEdge){
+
+    Graph<std::string, Command> graph;
+
+    auto a = graph.add_vertex("s1");
+    auto b = graph.add_vertex("s2");
+
+    graph.add_edge(a, b, Command('1', '0', Direction::H));
+    graph.add_edge(a, b, Command('0', '2', Direction::R));
+
+    EXPECT_TRUE(graph.contains_edge(a, b));
+    EXPECT_TRUE(graph.contains_edge(a, b, Command('1', '0', Direction::H)));
+    EXPECT_FALSE(graph.contains_edge(a, b, Command('0', '2', Direction::L)));
+
+}
+
+TEST(TestGraph, ContainesRemovedEdge){
+
+    Graph<std::string, Command> graph;
+
+    auto a = graph.add_vertex("s1");
+    auto b = graph.add_vertex("s2");
+
+    graph.add_edge(a, b, Command('1', '0', Direction::H));
+
+    EXPECT_TRUE(graph.contains_edge(a, b));
+    EXPECT_TRUE(graph.contains_edge(a, b, Command('1', '0', Direction::H)));
+
+    graph.remove_edge(a, b, Command('1', '0', Direction::H));
+
+    EXPECT_FALSE(graph.contains_edge(a, b));
+
+}
+
+TEST(TestGraph, ContainsEdgeWithMissingVertex){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+
+    EXPECT_FALSE(graph.contains_edge(a, 999));
+    EXPECT_FALSE(graph.contains_edge(999, a));
+    EXPECT_FALSE(graph.contains_edge(999, 999));
+    EXPECT_FALSE(graph.contains_edge(a, 999, 5));
+
+}
+
+TEST(TestGraph, ContainsDirectedEdge){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+
+    graph.add_edge(a, b, 5);
+
+    EXPECT_TRUE(graph.contains_edge(a, b));
+    EXPECT_FALSE(graph.contains_edge(b, a));
+    EXPECT_FALSE(graph.contains_edge(b, a, 5));
+
+}
+
+TEST(TestGraph, ContainsSelfLoop){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+
+    EXPECT_FALSE(graph.contains_edge(a, a));
+
+    graph.add_edge(a, a, 5);
+
+    EXPECT_TRUE(graph.contains_edge(a, a));
+    EXPECT_TRUE(graph.contains_edge(a, a, 5));
+    EXPECT_FALSE(graph.contains_edge(a, a, 10));
+
+}
+
+TEST(TestGraph, ContainsEdgeWithZeroValue){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+
+    graph.add_edge(a, b, 5);
+
+    EXPECT_TRUE(graph.contains_edge(a, b));
+    EXPECT_FALSE(graph.contains_edge(a, b, 0));
+
+    graph.add_edge(a, b, 0);
+
+    EXPECT_TRUE(graph.contains_edge(a, b, 0));
+
+}
+
+TEST(TestGraph, ContainsEdgeAfterVertexRemoval){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    auto c = graph.add_vertex(30);
+
+    graph.add_edge(a, b, 5);
+    graph.add_edge(b, c, 10);
+    graph.add_edge(a, c, 15);
+
+    graph.remove_vertex(b);
+
+    EXPECT_FALSE(graph.contains_edge(a, b));
+    EXPECT_FALSE(graph.contains_edge(b, c));
+    EXPECT_TRUE(graph.contains_edge(a, c, 15));
 
 }

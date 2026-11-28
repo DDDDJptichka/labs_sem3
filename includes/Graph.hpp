@@ -1,10 +1,11 @@
 #pragma once
 
 #include <concepts>
+#include <optional>
 
 #include "HashTable.hpp"
 
-template <typename T, typename E> class Graph{
+template <typename T, typename E> requires std::equality_comparable<E> class Graph{
 
     private:
 
@@ -95,7 +96,7 @@ template <typename T, typename E> class Graph{
 
         }
 
-        void remove_edge(size_t from, size_t to, const E& value) requires std::equality_comparable<E>{
+        void remove_edge(size_t from, size_t to, const E& value){
 
             if (!(vertices.contains_key(from) && vertices.contains_key(to))){
 
@@ -137,6 +138,41 @@ template <typename T, typename E> class Graph{
         size_t get_edge_count() const{
 
             return adjacency_count;
+
+        }
+
+        bool contains_vertex(const size_t id) const{
+
+            return vertices.contains_key(id);
+
+        }
+
+        bool contains_edge(const size_t from, const size_t to, const std::optional<E>& value = std::nullopt) const{
+
+            if (!(contains_vertex(from) && contains_vertex(to))){
+
+                return false;
+
+            }
+
+            const ArraySequence<Edge>& from_edges = adjacency[from];
+            size_t from_edges_len = from_edges.get_length();
+
+            for (size_t i = 0; i < from_edges_len; ++i){
+
+                if (from_edges[i].id_to == to){
+
+                    if (!(value.has_value()) || (from_edges[i].value == value.value())){
+
+                        return true;
+
+                    }
+
+                }
+
+            }
+
+            return false;
 
         }
 

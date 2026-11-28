@@ -42,15 +42,15 @@ template <typename T, typename E> requires std::equality_comparable<E> class Gra
 
         }
 
-        void add_edge(size_t from, size_t to, const E& value){
+        void add_edge(size_t id_from, size_t id_to, const E& value){
 
-            if (!(vertices.contains_key(from) && vertices.contains_key(to))){
+            if (!(vertices.contains_key(id_from) && vertices.contains_key(id_to))){
 
                 throw vertex_doesnt_exist("One of the vertices doesn`t exist");
 
             }
 
-            adjacency[from].append(Edge(to, value));
+            adjacency[id_from].append(Edge(id_to, value));
             ++adjacency_count;
 
         }
@@ -96,26 +96,26 @@ template <typename T, typename E> requires std::equality_comparable<E> class Gra
 
         }
 
-        void remove_edge(size_t from, size_t to, const E& value){
+        void remove_edge(size_t id_from, size_t id_to, const E& value){
 
-            if (!(vertices.contains_key(from) && vertices.contains_key(to))){
+            if (!(vertices.contains_key(id_from) && vertices.contains_key(id_to))){
 
                 throw vertex_doesnt_exist("One of the vertices doesn`t exist");
 
             }
 
-            if (!adjacency.contains_key(from)){
+            if (!adjacency.contains_key(id_from)){
 
                 throw edge_doesnt_exist("Edge doesn`t exist");
 
             }
 
-            ArraySequence<Edge>& from_edges = adjacency[from];
+            ArraySequence<Edge>& from_edges = adjacency[id_from];
             size_t from_edges_count = from_edges.get_length();
 
             for (size_t i = 0; i < from_edges_count; ++i){
 
-                if ((from_edges[i].id_to == to) && (from_edges[i].value == value)){
+                if ((from_edges[i].id_to == id_to) && (from_edges[i].value == value)){
 
                     from_edges.remove_at(i);
                     --adjacency_count;
@@ -147,20 +147,20 @@ template <typename T, typename E> requires std::equality_comparable<E> class Gra
 
         }
 
-        bool contains_edge(const size_t from, const size_t to, const std::optional<E>& value = std::nullopt) const{
+        bool contains_edge(const size_t id_from, const size_t id_to, const std::optional<E>& value = std::nullopt) const{
 
-            if (!(contains_vertex(from) && contains_vertex(to))){
+            if (!(contains_vertex(id_from) && contains_vertex(id_to))){
 
                 return false;
 
             }
 
-            const ArraySequence<Edge>& from_edges = adjacency[from];
+            const ArraySequence<Edge>& from_edges = adjacency[id_from];
             size_t from_edges_len = from_edges.get_length();
 
             for (size_t i = 0; i < from_edges_len; ++i){
 
-                if (from_edges[i].id_to == to){
+                if (from_edges[i].id_to == id_to){
 
                     if (!(value.has_value()) || (from_edges[i].value == value.value())){
 
@@ -176,7 +176,7 @@ template <typename T, typename E> requires std::equality_comparable<E> class Gra
 
         }
 
-        T& get_vertex(size_t id){
+        T get_vertex(size_t id) const{
 
             if (!(contains_vertex(id))){
 
@@ -188,7 +188,7 @@ template <typename T, typename E> requires std::equality_comparable<E> class Gra
 
         }
 
-        const T& get_vertex(size_t id) const{
+        void set_vertex(size_t id, const T& value){
 
             if (!(contains_vertex(id))){
 
@@ -196,7 +196,7 @@ template <typename T, typename E> requires std::equality_comparable<E> class Gra
 
             }
 
-            return vertices.get(id);
+            vertices[id] = value;
 
         }
 
@@ -214,6 +214,59 @@ template <typename T, typename E> requires std::equality_comparable<E> class Gra
             }
 
             return vrt_values;
+
+        }
+
+        ArraySequence<E> get_edges(size_t id_from, size_t id_to) const{
+
+            if (!(contains_vertex(id_from) && contains_vertex(id_to))){
+
+                throw vertex_doesnt_exist("One of the vertices doesn`t exist");
+
+            }
+
+            ArraySequence<E> edges;
+            const ArraySequence<Edge>& from_edges = adjacency[id_from];
+            size_t from_edges_len = from_edges.get_length();
+
+            for (size_t i = 0; i < from_edges_len; ++i){
+
+                if (from_edges[i].id_to == id_to){
+
+                    edges.append(from_edges[i].value);
+
+                }
+
+            }
+
+            return edges;
+
+        }
+
+        void set_edge(size_t id_from, size_t id_to, const E& old_value, const E& new_value){
+
+            if (!(contains_vertex(id_from) && contains_vertex(id_to))){
+
+                throw vertex_doesnt_exist("One of the vertices doesn`t exist");
+
+            }
+
+            ArraySequence<Edge>& from_edges = adjacency[id_from];
+            size_t from_edges_len = from_edges.get_length();
+
+            for (size_t i = 0; i < from_edges_len; ++i){
+
+                if ((from_edges[i].id_to == id_to) && (from_edges[i].value == old_value)){
+
+                    from_edges[i].value = new_value;
+                    
+                    return;
+
+                }
+
+            }
+
+            throw edge_doesnt_exist("Edge doesn`t exist");
 
         }
 

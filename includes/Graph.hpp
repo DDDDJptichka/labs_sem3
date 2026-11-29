@@ -290,4 +290,49 @@ template <typename T, typename E> requires std::equality_comparable<E> class Gra
 
         }
 
+        size_t get_out_degree(size_t id) const{
+
+            if (!(contains_vertex(id))){
+
+                throw vertex_doesnt_exist("Vertex doesn`t exist");
+
+            }
+
+            return adjacency[id].get_length();
+
+        }
+
+        size_t get_in_degree(size_t id) const{
+
+            if (!(contains_vertex(id))){
+
+                throw vertex_doesnt_exist("Vertex doesn`t exist");
+
+            }
+
+            ArraySequence<size_t> ids_from = vertices.get_keys(); 
+            size_t ids_from_len = ids_from.get_length();
+            size_t inc_count = 0;
+
+            for (size_t i = 0; i < ids_from_len; ++i){
+
+                const ArraySequence<Edge>& from_edges = adjacency[ids_from[i]];
+                size_t from_edges_len = from_edges.get_length();
+
+                for (size_t j = 0; j < from_edges_len; ++j){
+
+                    if (from_edges[j].id_to == id){
+
+                        ++inc_count;
+
+                    }
+
+                }
+
+            }
+
+            return inc_count;
+
+        }
+
 };

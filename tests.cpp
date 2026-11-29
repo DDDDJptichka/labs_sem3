@@ -1603,3 +1603,109 @@ TEST(TestGraph, GetEdgesFromEmptyGraph){
     EXPECT_EQ(graph.get_edges().get_length(), 0);
 
 }
+
+TEST(TestGraph, GetVertexDegrees){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    auto c = graph.add_vertex(30);
+
+    graph.add_edge(a, b, 5);
+    graph.add_edge(a, c, 10);
+    graph.add_edge(b, a, 15);
+
+    EXPECT_EQ(graph.get_out_degree(a), 2);
+    EXPECT_EQ(graph.get_in_degree(a), 1);
+
+    EXPECT_EQ(graph.get_out_degree(b), 1);
+    EXPECT_EQ(graph.get_in_degree(b), 1);
+
+    EXPECT_EQ(graph.get_out_degree(c), 0);
+    EXPECT_EQ(graph.get_in_degree(c), 1);
+
+}
+
+TEST(TestGraph, GetIsolatedVertexDegrees){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+
+    EXPECT_EQ(graph.get_out_degree(a), 0);
+    EXPECT_EQ(graph.get_in_degree(a), 0);
+
+}
+
+TEST(TestGraph, GetDegreesWithParallelEdges){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+
+    graph.add_edge(a, b, 5);
+    graph.add_edge(a, b, 5);
+    graph.add_edge(a, b, 10);
+
+    EXPECT_EQ(graph.get_out_degree(a), 3);
+    EXPECT_EQ(graph.get_in_degree(a), 0);
+
+    EXPECT_EQ(graph.get_out_degree(b), 0);
+    EXPECT_EQ(graph.get_in_degree(b), 3);
+
+}
+
+TEST(TestGraph, GetDegreesWithSelfLoop){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+
+    graph.add_edge(a, a, 5);
+    graph.add_edge(a, a, 10);
+
+    EXPECT_EQ(graph.get_out_degree(a), 2);
+    EXPECT_EQ(graph.get_in_degree(a), 2);
+
+}
+
+TEST(TestGraph, GetDegreesAfterRemoval){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+
+    graph.add_edge(a, b, 5);
+    graph.add_edge(a, b, 10);
+    graph.add_edge(b, a, 15);
+
+    graph.remove_edge(a, b, 5);
+
+    EXPECT_EQ(graph.get_out_degree(a), 1);
+    EXPECT_EQ(graph.get_in_degree(b), 1);
+
+    graph.remove_vertex(b);
+
+    EXPECT_EQ(graph.get_out_degree(a), 0);
+    EXPECT_EQ(graph.get_in_degree(a), 0);
+
+}
+
+TEST(TestGraph, GetDegreesOfMissingVertex){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+
+    EXPECT_THROW(graph.get_out_degree(999), vertex_doesnt_exist);
+    EXPECT_THROW(graph.get_in_degree(999), vertex_doesnt_exist);
+
+    graph.remove_vertex(a);
+
+    EXPECT_THROW(graph.get_out_degree(a), vertex_doesnt_exist);
+    EXPECT_THROW(graph.get_in_degree(a), vertex_doesnt_exist);
+
+}

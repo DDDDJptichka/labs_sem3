@@ -1878,3 +1878,94 @@ TEST(TestTape, DeleteLeftMarker){
     EXPECT_EQ(tape.read(), U'∂');
 
 }
+
+TEST(TestTape, InitialHeadPosition){
+
+    Tape tape;
+
+    EXPECT_EQ(tape.get_head_pos(), 0);
+
+}
+
+TEST(TestTape, MoveRight){
+
+    Tape tape;
+
+    tape.move_right();
+
+    EXPECT_EQ(tape.get_head_pos(), 1);
+    EXPECT_EQ(tape.read(), U'λ');
+
+    tape.move_right();
+
+    EXPECT_EQ(tape.get_head_pos(), 2);
+
+}
+
+TEST(TestTape, MoveLeft){
+
+    Tape tape;
+
+    tape.move_right();
+    tape.move_right();
+
+    tape.move_left();
+
+    EXPECT_EQ(tape.get_head_pos(), 1);
+
+    tape.move_left();
+
+    EXPECT_EQ(tape.get_head_pos(), 0);
+    EXPECT_EQ(tape.read(), U'∂');
+
+}
+
+TEST(TestTape, MoveLeftOutOfRange){
+
+    Tape tape;
+
+    EXPECT_THROW(tape.move_left(), index_out_of_range);
+
+    EXPECT_EQ(tape.get_head_pos(), 0);
+    EXPECT_EQ(tape.read(), U'∂');
+
+}
+
+TEST(TestTape, MoveBetweenCells){
+
+    Tape tape;
+
+    tape.move_right();
+    tape.write(U'1');
+
+    tape.move_right();
+    tape.write(U'0');
+
+    EXPECT_EQ(tape.get_head_pos(), 2);
+
+    tape.move_left();
+
+    EXPECT_EQ(tape.get_head_pos(), 1);
+    EXPECT_EQ(tape.read(), U'1');
+
+    tape.move_right();
+
+    EXPECT_EQ(tape.get_head_pos(), 2);
+    EXPECT_EQ(tape.read(), U'0');
+
+}
+
+TEST(TestTape, MoveRightSeveralTimes){
+
+    Tape tape;
+
+    for (size_t i = 0; i < 1000; ++i){
+
+        tape.move_right();
+
+    }
+
+    EXPECT_EQ(tape.get_head_pos(), 1000);
+    EXPECT_EQ(tape.read(), U'λ');
+
+}

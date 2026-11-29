@@ -67,4 +67,28 @@ class Tape{
 
         }
 
+        void move_right(){
+
+            ++head_pos;
+
+        }
+
+        void move_left(){
+
+            if (head_pos == 0){
+
+                throw index_out_of_range("It`s impossible to move more left, than left marker");
+
+            }
+
+            --head_pos;
+
+        }
+
+        size_t get_head_pos() const{
+
+            return head_pos;
+
+        }
+
 };

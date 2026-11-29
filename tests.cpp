@@ -2026,3 +2026,104 @@ TEST(TestTape, WriteAfterClear){
     EXPECT_EQ(tape.read(), U'∂');
 
 }
+
+TEST(TestTape, LoadWord){
+
+    Tape tape;
+
+    tape.load(U"101");
+
+    EXPECT_EQ(tape.get_head_pos(), 0);
+    EXPECT_EQ(tape.read(), U'∂');
+
+    tape.move_right();
+    EXPECT_EQ(tape.read(), U'1');
+
+    tape.move_right();
+    EXPECT_EQ(tape.read(), U'0');
+
+    tape.move_right();
+    EXPECT_EQ(tape.read(), U'1');
+
+    tape.move_right();
+    EXPECT_EQ(tape.read(), U'λ');
+
+}
+
+TEST(TestTape, LoadEmptyWord){
+
+    Tape tape;
+
+    tape.load(U"");
+
+    EXPECT_EQ(tape.get_head_pos(), 0);
+    EXPECT_EQ(tape.read(), U'∂');
+
+    tape.move_right();
+
+    EXPECT_EQ(tape.read(), U'λ');
+
+}
+
+TEST(TestTape, LoadWordWithBlankSymbols){
+
+    Tape tape;
+
+    tape.load(U"1λ0");
+
+    tape.move_right();
+    EXPECT_EQ(tape.read(), U'1');
+
+    tape.move_right();
+    EXPECT_EQ(tape.read(), U'λ');
+
+    tape.move_right();
+    EXPECT_EQ(tape.read(), U'0');
+
+}
+
+TEST(TestTape, LoadWordWithLeftMarker){
+
+    Tape tape;
+
+    tape.load(U"101");
+
+    EXPECT_THROW(tape.load(U"1∂0"), wrong_delta_action);
+
+    EXPECT_EQ(tape.get_head_pos(), 0);
+
+    tape.move_right();
+    EXPECT_EQ(tape.read(), U'1');
+
+    tape.move_right();
+    EXPECT_EQ(tape.read(), U'0');
+
+    tape.move_right();
+    EXPECT_EQ(tape.read(), U'1');
+
+}
+
+TEST(TestTape, ReloadWord){
+
+    Tape tape;
+
+    tape.load(U"101");
+
+    tape.move_right();
+    tape.move_right();
+
+    tape.load(U"0");
+
+    EXPECT_EQ(tape.get_head_pos(), 0);
+    EXPECT_EQ(tape.read(), U'∂');
+
+    tape.move_right();
+    EXPECT_EQ(tape.read(), U'0');
+
+    tape.move_right();
+    EXPECT_EQ(tape.read(), U'λ');
+
+    tape.move_right();
+    EXPECT_EQ(tape.read(), U'λ');
+
+}

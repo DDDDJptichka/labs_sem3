@@ -37,7 +37,7 @@ class Tape{
 
         }
 
-        void write(char32_t symbol){
+        void write(const char32_t& symbol){
 
             if ((head_pos == 0) || (symbol == left_marker)){
 
@@ -96,6 +96,31 @@ class Tape{
             cells.clear();
             head_pos = 0;
             cells.add(0, left_marker);
+
+        }
+
+        void load(const std::u32string& word){
+
+            for (const char32_t& symbol : word){
+
+                if (symbol == left_marker){
+
+                    throw wrong_delta_action("Invalid left marker position");
+
+                }
+
+            }
+
+            clear();
+
+            for (const char32_t& symbol : word){
+
+                move_right();
+                write(symbol);
+
+            }
+
+            head_pos = 0;
 
         }
 

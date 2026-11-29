@@ -217,27 +217,47 @@ template <typename T, typename E> requires std::equality_comparable<E> class Gra
 
         }
 
-        ArraySequence<std::pair<size_t, E>> get_edges(size_t id_from, std::optional<size_t> id_to = std::nullopt) const{
+        ArraySequence<std::tuple<size_t, size_t, E>> get_edges(std::optional<size_t> id_from = std::nullopt, 
+            std::optional<size_t> id_to = std::nullopt) const{
 
-            if (!(contains_vertex(id_from) && (!id_to.has_value() || contains_vertex(id_to.value())))){
+            if (!((!id_from.has_value() || (contains_vertex(id_from.value()))) && (!id_to.has_value() || contains_vertex(id_to.value())))){
 
                 throw vertex_doesnt_exist("One of the vertices doesn`t exist");
 
             }
 
-            ArraySequence<std::pair<size_t, E>> edges;
-            const ArraySequence<Edge>& from_edges = adjacency[id_from];
-            size_t from_edges_len = from_edges.get_length();
+            ArraySequence<std::tuple<size_t, size_t, E>> edges;
+            ArraySequence<size_t> ids_from;
 
-            for (size_t i = 0; i < from_edges_len; ++i){
+            if (id_from.has_value()){
 
-                if (!id_to.has_value() || (from_edges[i].id_to == id_to.value())){
-
-                    edges.append(std::make_pair(from_edges[i].id_to, from_edges[i].value));
-
-                }
+                ids_from.append(id_from.value());
 
             }
+            else{
+
+                ids_from = vertices.get_keys();
+
+            }
+
+            size_t ids_from_len = ids_from.get_length();
+
+            for (size_t i = 0; i < ids_from_len; ++i){
+
+                const ArraySequence<Edge>& from_edges = adjacency[ids_from[i]];
+                size_t from_edges_len = from_edges.get_length();
+
+                for (size_t j = 0; j < from_edges_len; ++j){
+
+                    if (!id_to.has_value() || (from_edges[j].id_to == id_to.value())){
+
+                        edges.append(std::make_tuple(ids_from[i] ,from_edges[j].id_to, from_edges[j].value));
+
+                    }
+
+                }
+        
+        }
 
             return edges;
 

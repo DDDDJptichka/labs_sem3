@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <memory>
 #include <string>
+#include <tuple>
 
 #include "includes/DynamicArray.hpp"
 #include "includes/ArraySequence.hpp"
@@ -1067,14 +1068,17 @@ TEST(TestGraph, GetEdges){
 
     ASSERT_EQ(edges.get_length(), 3);
 
-    EXPECT_EQ(edges[0].first, b);
-    EXPECT_EQ(edges[0].second, 1);
+    EXPECT_EQ(std::get<0>(edges[0]), a);
+    EXPECT_EQ(std::get<1>(edges[0]), b);
+    EXPECT_EQ(std::get<2>(edges[0]), 1);
 
-    EXPECT_EQ(edges[1].first, b);
-    EXPECT_EQ(edges[1].second, 3);
+    EXPECT_EQ(std::get<0>(edges[1]), a);
+    EXPECT_EQ(std::get<1>(edges[1]), b);
+    EXPECT_EQ(std::get<2>(edges[1]), 3);
 
-    EXPECT_EQ(edges[2].first, b);
-    EXPECT_EQ(edges[2].second, 4);
+    EXPECT_EQ(std::get<0>(edges[2]), a);
+    EXPECT_EQ(std::get<1>(edges[2]), b);
+    EXPECT_EQ(std::get<2>(edges[2]), 4);
 
 }
 
@@ -1096,17 +1100,21 @@ TEST(TestGraph, GetAllOutgoingEdges){
 
     ASSERT_EQ(edges.get_length(), 4);
 
-    EXPECT_EQ(edges[0].first, b);
-    EXPECT_EQ(edges[0].second, 1);
+    EXPECT_EQ(std::get<0>(edges[0]), a);
+    EXPECT_EQ(std::get<1>(edges[0]), b);
+    EXPECT_EQ(std::get<2>(edges[0]), 1);
 
-    EXPECT_EQ(edges[1].first, c);
-    EXPECT_EQ(edges[1].second, 2);
+    EXPECT_EQ(std::get<0>(edges[1]), a);
+    EXPECT_EQ(std::get<1>(edges[1]), c);
+    EXPECT_EQ(std::get<2>(edges[1]), 2);
 
-    EXPECT_EQ(edges[2].first, b);
-    EXPECT_EQ(edges[2].second, 3);
+    EXPECT_EQ(std::get<0>(edges[2]), a);
+    EXPECT_EQ(std::get<1>(edges[2]), b);
+    EXPECT_EQ(std::get<2>(edges[2]), 3);
 
-    EXPECT_EQ(edges[3].first, a);
-    EXPECT_EQ(edges[3].second, 4);
+    EXPECT_EQ(std::get<0>(edges[3]), a);
+    EXPECT_EQ(std::get<1>(edges[3]), a);
+    EXPECT_EQ(std::get<2>(edges[3]), 4);
 
 }
 
@@ -1125,11 +1133,15 @@ TEST(TestGraph, GetEdgesWithNullopt){
 
     ASSERT_EQ(edges.get_length(), 2);
 
-    EXPECT_EQ(edges[0].first, b);
-    EXPECT_EQ(edges[0].second, 5);
+    EXPECT_EQ(std::get<0>(edges[0]), a);
+    EXPECT_EQ(std::get<1>(edges[0]), b);
+    EXPECT_EQ(std::get<2>(edges[0]), 5);
 
-    EXPECT_EQ(edges[1].first, c);
-    EXPECT_EQ(edges[1].second, 10);
+    EXPECT_EQ(std::get<0>(edges[1]), a);
+    EXPECT_EQ(std::get<1>(edges[1]), c);
+    EXPECT_EQ(std::get<2>(edges[1]), 10);
+
+    EXPECT_EQ(graph.get_edges(std::nullopt, std::nullopt).get_length(), 2);
 
 }
 
@@ -1140,13 +1152,16 @@ TEST(TestGraph, GetEdgesWithoutConnection){
     auto a = graph.add_vertex(10);
     auto b = graph.add_vertex(20);
 
+    EXPECT_EQ(graph.get_edges().get_length(), 0);
     EXPECT_EQ(graph.get_edges(a, b).get_length(), 0);
     EXPECT_EQ(graph.get_edges(a).get_length(), 0);
+    EXPECT_EQ(graph.get_edges(std::nullopt, b).get_length(), 0);
 
     graph.add_edge(a, b, 5);
 
     EXPECT_EQ(graph.get_edges(b, a).get_length(), 0);
     EXPECT_EQ(graph.get_edges(b).get_length(), 0);
+    EXPECT_EQ(graph.get_edges(std::nullopt, a).get_length(), 0);
 
 }
 
@@ -1163,11 +1178,17 @@ TEST(TestGraph, GetSelfLoopEdges){
 
     ASSERT_EQ(edges.get_length(), 2);
 
-    EXPECT_EQ(edges[0].first, a);
-    EXPECT_EQ(edges[0].second, 5);
+    EXPECT_EQ(std::get<0>(edges[0]), a);
+    EXPECT_EQ(std::get<1>(edges[0]), a);
+    EXPECT_EQ(std::get<2>(edges[0]), 5);
 
-    EXPECT_EQ(edges[1].first, a);
-    EXPECT_EQ(edges[1].second, 10);
+    EXPECT_EQ(std::get<0>(edges[1]), a);
+    EXPECT_EQ(std::get<1>(edges[1]), a);
+    EXPECT_EQ(std::get<2>(edges[1]), 10);
+
+    EXPECT_EQ(graph.get_edges().get_length(), 2);
+    EXPECT_EQ(graph.get_edges(a).get_length(), 2);
+    EXPECT_EQ(graph.get_edges(std::nullopt, a).get_length(), 2);
 
 }
 
@@ -1185,11 +1206,19 @@ TEST(TestGraph, GetIdenticalEdges){
 
     ASSERT_EQ(edges.get_length(), 2);
 
-    EXPECT_EQ(edges[0].first, b);
-    EXPECT_EQ(edges[0].second, 5);
+    EXPECT_EQ(std::get<0>(edges[0]), a);
+    EXPECT_EQ(std::get<1>(edges[0]), b);
+    EXPECT_EQ(std::get<2>(edges[0]), 5);
 
-    EXPECT_EQ(edges[1].first, b);
-    EXPECT_EQ(edges[1].second, 5);
+    EXPECT_EQ(std::get<0>(edges[1]), a);
+    EXPECT_EQ(std::get<1>(edges[1]), b);
+    EXPECT_EQ(std::get<2>(edges[1]), 5);
+
+    EXPECT_EQ(edges[0], edges[1]);
+
+    EXPECT_EQ(graph.get_edges().get_length(), 2);
+    EXPECT_EQ(graph.get_edges(a).get_length(), 2);
+    EXPECT_EQ(graph.get_edges(std::nullopt, b).get_length(), 2);
 
 }
 
@@ -1204,6 +1233,7 @@ TEST(TestGraph, GetEdgesWithMissingVertex){
     EXPECT_THROW(graph.get_edges(999, 999), vertex_doesnt_exist);
     EXPECT_THROW(graph.get_edges(999), vertex_doesnt_exist);
     EXPECT_THROW(graph.get_edges(999, std::nullopt), vertex_doesnt_exist);
+    EXPECT_THROW(graph.get_edges(std::nullopt, 999), vertex_doesnt_exist);
 
 }
 
@@ -1217,17 +1247,29 @@ TEST(TestGraph, GetEdgesCopy){
     graph.add_edge(a, b, 5);
 
     auto edges = graph.get_edges(a, b);
+    auto all_edges = graph.get_edges();
 
-    edges[0].second = 100;
+    ASSERT_EQ(edges.get_length(), 1);
+    ASSERT_EQ(all_edges.get_length(), 1);
+
+    std::get<2>(edges[0]) = 100;
+    std::get<2>(all_edges[0]) = 200;
 
     EXPECT_TRUE(graph.contains_edge(a, b, 5));
     EXPECT_FALSE(graph.contains_edge(a, b, 100));
+    EXPECT_FALSE(graph.contains_edge(a, b, 200));
 
     graph.remove_edge(a, b, 5);
 
     EXPECT_EQ(edges.get_length(), 1);
-    EXPECT_EQ(edges[0].first, b);
-    EXPECT_EQ(edges[0].second, 100);
+    EXPECT_EQ(std::get<0>(edges[0]), a);
+    EXPECT_EQ(std::get<1>(edges[0]), b);
+    EXPECT_EQ(std::get<2>(edges[0]), 100);
+
+    EXPECT_EQ(all_edges.get_length(), 1);
+    EXPECT_EQ(std::get<0>(all_edges[0]), a);
+    EXPECT_EQ(std::get<1>(all_edges[0]), b);
+    EXPECT_EQ(std::get<2>(all_edges[0]), 200);
 
 }
 
@@ -1249,11 +1291,13 @@ TEST(TestGraph, GetEdgesAfterRemoval){
 
     ASSERT_EQ(edges.get_length(), 2);
 
-    EXPECT_EQ(edges[0].first, b);
-    EXPECT_EQ(edges[0].second, 10);
+    EXPECT_EQ(std::get<0>(edges[0]), a);
+    EXPECT_EQ(std::get<1>(edges[0]), b);
+    EXPECT_EQ(std::get<2>(edges[0]), 10);
 
-    EXPECT_EQ(edges[1].first, c);
-    EXPECT_EQ(edges[1].second, 15);
+    EXPECT_EQ(std::get<0>(edges[1]), a);
+    EXPECT_EQ(std::get<1>(edges[1]), c);
+    EXPECT_EQ(std::get<2>(edges[1]), 15);
 
     graph.remove_vertex(b);
 
@@ -1261,8 +1305,9 @@ TEST(TestGraph, GetEdgesAfterRemoval){
 
     ASSERT_EQ(edges.get_length(), 1);
 
-    EXPECT_EQ(edges[0].first, c);
-    EXPECT_EQ(edges[0].second, 15);
+    EXPECT_EQ(std::get<0>(edges[0]), a);
+    EXPECT_EQ(std::get<1>(edges[0]), c);
+    EXPECT_EQ(std::get<2>(edges[0]), 15);
 
 }
 
@@ -1302,14 +1347,17 @@ TEST(TestGraph, SetParallelEdge){
 
     ASSERT_EQ(edges.get_length(), 3);
 
-    EXPECT_EQ(edges[0].first, b);
-    EXPECT_EQ(edges[0].second, 5);
+    EXPECT_EQ(std::get<0>(edges[0]), a);
+    EXPECT_EQ(std::get<1>(edges[0]), b);
+    EXPECT_EQ(std::get<2>(edges[0]), 5);
 
-    EXPECT_EQ(edges[1].first, b);
-    EXPECT_EQ(edges[1].second, 100);
+    EXPECT_EQ(std::get<0>(edges[1]), a);
+    EXPECT_EQ(std::get<1>(edges[1]), b);
+    EXPECT_EQ(std::get<2>(edges[1]), 100);
 
-    EXPECT_EQ(edges[2].first, b);
-    EXPECT_EQ(edges[2].second, 15);
+    EXPECT_EQ(std::get<0>(edges[2]), a);
+    EXPECT_EQ(std::get<1>(edges[2]), b);
+    EXPECT_EQ(std::get<2>(edges[2]), 15);
 
     EXPECT_EQ(graph.get_edge_count(), 3);
 
@@ -1331,11 +1379,13 @@ TEST(TestGraph, SetIdenticalEdge){
 
     ASSERT_EQ(edges.get_length(), 2);
 
-    EXPECT_EQ(edges[0].first, b);
-    EXPECT_EQ(edges[0].second, 100);
+    EXPECT_EQ(std::get<0>(edges[0]), a);
+    EXPECT_EQ(std::get<1>(edges[0]), b);
+    EXPECT_EQ(std::get<2>(edges[0]), 100);
 
-    EXPECT_EQ(edges[1].first, b);
-    EXPECT_EQ(edges[1].second, 5);
+    EXPECT_EQ(std::get<0>(edges[1]), a);
+    EXPECT_EQ(std::get<1>(edges[1]), b);
+    EXPECT_EQ(std::get<2>(edges[1]), 5);
 
     EXPECT_EQ(graph.get_edge_count(), 2);
 
@@ -1425,5 +1475,131 @@ TEST(TestGraph, SetEdgeWithCommand){
     EXPECT_TRUE(graph.contains_edge(a, b, Command('1', '0', Direction::L)));
 
     EXPECT_EQ(graph.get_edge_count(), 1);
+
+}
+
+TEST(TestGraph, GetAllEdges){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    auto c = graph.add_vertex(30);
+
+    graph.add_edge(a, b, 5);
+    graph.add_edge(b, c, 10);
+    graph.add_edge(c, a, 15);
+
+    auto edges = graph.get_edges();
+
+    EXPECT_EQ(edges.get_length(), 3);
+
+    for (size_t i = 0; i < edges.get_length(); ++i){
+
+        auto [from, to, value] = edges[i];
+
+        EXPECT_TRUE(graph.contains_edge(from, to, value));
+
+        for (size_t j = 0; j < i; ++j){
+
+            EXPECT_NE(edges[i], edges[j]);
+
+        }
+
+    }
+
+}
+
+TEST(TestGraph, GetOutgoingEdges){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    auto c = graph.add_vertex(30);
+
+    graph.add_edge(a, b, 5);
+    graph.add_edge(a, c, 10);
+    graph.add_edge(b, a, 15);
+
+    auto edges = graph.get_edges(a);
+
+    ASSERT_EQ(edges.get_length(), 2);
+
+    EXPECT_EQ(std::get<0>(edges[0]), a);
+    EXPECT_EQ(std::get<1>(edges[0]), b);
+    EXPECT_EQ(std::get<2>(edges[0]), 5);
+
+    EXPECT_EQ(std::get<0>(edges[1]), a);
+    EXPECT_EQ(std::get<1>(edges[1]), c);
+    EXPECT_EQ(std::get<2>(edges[1]), 10);
+
+}
+
+TEST(TestGraph, GetIncomingEdges){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    auto c = graph.add_vertex(30);
+
+    graph.add_edge(a, b, 5);
+    graph.add_edge(c, b, 10);
+    graph.add_edge(b, a, 15);
+
+    auto edges = graph.get_edges(std::nullopt, b);
+
+    EXPECT_EQ(edges.get_length(), 2);
+
+    for (size_t i = 0; i < edges.get_length(); ++i){
+
+        auto [from, to, value] = edges[i];
+
+        EXPECT_EQ(to, b);
+        EXPECT_TRUE(graph.contains_edge(from, to, value));
+
+    }
+
+    if (edges.get_length() == 2){
+
+        EXPECT_NE(edges[0], edges[1]);
+
+    }
+
+}
+
+TEST(TestGraph, GetEdgesBetweenVertices){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+    auto c = graph.add_vertex(30);
+
+    graph.add_edge(a, b, 5);
+    graph.add_edge(a, b, 10);
+    graph.add_edge(a, c, 15);
+    graph.add_edge(b, a, 20);
+
+    auto edges = graph.get_edges(a, b);
+
+    ASSERT_EQ(edges.get_length(), 2);
+
+    EXPECT_EQ(std::get<0>(edges[0]), a);
+    EXPECT_EQ(std::get<1>(edges[0]), b);
+    EXPECT_EQ(std::get<2>(edges[0]), 5);
+
+    EXPECT_EQ(std::get<0>(edges[1]), a);
+    EXPECT_EQ(std::get<1>(edges[1]), b);
+    EXPECT_EQ(std::get<2>(edges[1]), 10);
+
+}
+
+TEST(TestGraph, GetEdgesFromEmptyGraph){
+
+    Graph<int, int> graph;
+
+    EXPECT_EQ(graph.get_edges().get_length(), 0);
 
 }

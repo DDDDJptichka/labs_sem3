@@ -27,13 +27,7 @@ class Tape{
 
         char32_t read() const{
 
-            if (!cells.contains_key(head_pos)){
-
-                return blank_symbol;
-
-            }
-
-            return cells[head_pos];
+            return get_symbol_gui(head_pos);
 
         }
 
@@ -121,6 +115,32 @@ class Tape{
             }
 
             head_pos = 0;
+
+        }
+
+        char32_t get_symbol_gui(size_t pos) const{
+
+            if (!cells.contains_key(pos)){
+
+                return blank_symbol;
+
+            }
+
+            return cells[pos];
+
+        }
+
+        std::u32string get_seg_gui(size_t from, size_t length) const{
+
+            std::u32string seg;
+
+            for (size_t i = from; i < from + length; ++i){
+
+                seg += get_symbol_gui(i);   
+
+            }
+
+            return seg;
 
         }
 

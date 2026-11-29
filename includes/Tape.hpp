@@ -1,0 +1,70 @@
+#pragma once
+
+#include <string>
+#include <exception>
+
+#include "Exception.hpp"
+#include "HashTable.hpp"
+
+class Tape{
+
+    private:
+
+        HashTable<size_t, char32_t> cells;
+        size_t head_pos = 0;
+        static const char32_t blank_symbol = U'λ';
+        static const char32_t left_marker = U'∂';
+
+        static size_t tape_hash(size_t key){
+
+            return key;
+
+        }
+
+    public:
+
+        Tape(size_t bucket_count = 128) : cells(tape_hash, bucket_count){cells.add(0, left_marker);}
+
+        char32_t read() const{
+
+            if (!cells.contains_key(head_pos)){
+
+                return blank_symbol;
+
+            }
+
+            return cells[head_pos];
+
+        }
+
+        void write(char32_t symbol){
+
+            if ((head_pos == 0) || (symbol == left_marker)){
+
+                if ((head_pos == 0) && (symbol == left_marker)){
+
+                    return;
+
+                }
+
+                throw wrong_delta_action("∂ can`t be replaced or deleted");
+
+            }
+
+            if (symbol == blank_symbol){
+
+                if (cells.contains_key(head_pos)){
+
+                    cells.remove(head_pos);
+
+                }
+
+                return;
+
+            }
+
+            cells[head_pos] = symbol;
+
+        }
+
+};

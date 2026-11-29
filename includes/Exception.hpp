@@ -92,3 +92,11 @@ class edge_doesnt_exist : public exception{
         explicit edge_doesnt_exist(const std::string &msg) : exception(msg){}
 
 };
+
+class wrong_delta_action : public exception{
+
+    public:
+
+        explicit wrong_delta_action(const std::string &msg) : exception(msg){}
+
+};

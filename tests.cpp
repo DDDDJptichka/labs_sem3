@@ -8,6 +8,7 @@
 #include "includes/HashTable.hpp"
 #include "Includes/Graph.hpp"
 #include "Includes/Command.hpp"
+#include "Includes/Tape.hpp"
 
 struct NonComparableEdge{
     
@@ -1836,5 +1837,44 @@ TEST(TestGraph, AddAfterClear){
 
     EXPECT_FALSE(graph.contains_vertex(a));
     EXPECT_FALSE(graph.contains_vertex(b));
+
+}
+
+TEST(TestTape, ReadLeftMarker){
+
+    Tape tape;
+
+    EXPECT_EQ(tape.read(), U'∂');
+
+}
+
+TEST(TestTape, WriteLeftMarker){
+
+    Tape tape;
+
+    EXPECT_NO_THROW(tape.write(U'∂'));
+
+    EXPECT_EQ(tape.read(), U'∂');
+
+}
+
+TEST(TestTape, ReplaceLeftMarker){
+
+    Tape tape;
+
+    EXPECT_THROW(tape.write(U'1'), wrong_delta_action);
+    EXPECT_THROW(tape.write(U'0'), wrong_delta_action);
+
+    EXPECT_EQ(tape.read(), U'∂');
+
+}
+
+TEST(TestTape, DeleteLeftMarker){
+
+    Tape tape;
+
+    EXPECT_THROW(tape.write(U'λ'), wrong_delta_action);
+
+    EXPECT_EQ(tape.read(), U'∂');
 
 }

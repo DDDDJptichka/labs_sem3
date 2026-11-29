@@ -1709,3 +1709,132 @@ TEST(TestGraph, GetDegreesOfMissingVertex){
     EXPECT_THROW(graph.get_in_degree(a), vertex_doesnt_exist);
 
 }
+
+TEST(TestHashTable, Clear){
+
+    HashTable<int, int> table([](int key) -> size_t {return key;}, 16);
+
+    table.add(1, 10);
+    table.add(2, 20);
+    table.add(17, 30);
+
+    table.clear();
+
+    EXPECT_EQ(table.get_count(), 0);
+    EXPECT_EQ(table.get_capacity(), 16);
+    EXPECT_EQ(table.get_keys().get_length(), 0);
+
+    EXPECT_FALSE(table.contains_key(1));
+    EXPECT_FALSE(table.contains_key(2));
+    EXPECT_FALSE(table.contains_key(17));
+
+    EXPECT_THROW(table.get(1), key_not_found);
+
+}
+
+TEST(TestHashTable, ClearEmptyTable){
+
+    HashTable<int, int> table([](int key) -> size_t {return key;}, 16);
+
+    table.clear();
+
+    EXPECT_EQ(table.get_count(), 0);
+    EXPECT_EQ(table.get_capacity(), 16);
+
+}
+
+TEST(TestHashTable, AddAfterClear){
+
+    HashTable<int, int> table([](int key) -> size_t {return key;}, 16);
+
+    table.add(1, 10);
+    table.clear();
+
+    table.add(1, 100);
+    table.add(2, 200);
+
+    EXPECT_EQ(table.get_count(), 2);
+    EXPECT_EQ(table.get(1), 100);
+    EXPECT_EQ(table.get(2), 200);
+
+}
+
+TEST(TestGraph, IsEmpty){
+
+    Graph<int, int> graph;
+
+    EXPECT_TRUE(graph.is_empty());
+
+    auto a = graph.add_vertex(10);
+
+    EXPECT_FALSE(graph.is_empty());
+
+    graph.remove_vertex(a);
+
+    EXPECT_TRUE(graph.is_empty());
+
+}
+
+TEST(TestGraph, Clear){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+
+    graph.add_edge(a, b, 5);
+    graph.add_edge(a, b, 10);
+    graph.add_edge(b, a, 15);
+    graph.add_edge(a, a, 20);
+
+    graph.clear();
+
+    EXPECT_TRUE(graph.is_empty());
+
+    EXPECT_EQ(graph.get_vertex_count(), 0);
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+    EXPECT_EQ(graph.get_vertices().get_length(), 0);
+    EXPECT_EQ(graph.get_edges().get_length(), 0);
+
+    EXPECT_FALSE(graph.contains_vertex(a));
+    EXPECT_FALSE(graph.contains_vertex(b));
+    EXPECT_FALSE(graph.contains_edge(a, b));
+
+    graph.clear();
+
+    EXPECT_TRUE(graph.is_empty());
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+}
+
+TEST(TestGraph, AddAfterClear){
+
+    Graph<int, int> graph;
+
+    auto a = graph.add_vertex(10);
+    auto b = graph.add_vertex(20);
+
+    graph.add_edge(a, b, 5);
+
+    graph.clear();
+
+    auto c = graph.add_vertex(30);
+    auto d = graph.add_vertex(40);
+
+    graph.add_edge(c, d, 100);
+
+    EXPECT_FALSE(graph.is_empty());
+
+    EXPECT_EQ(graph.get_vertex_count(), 2);
+    EXPECT_EQ(graph.get_edge_count(), 1);
+
+    EXPECT_EQ(graph.get_vertex(c), 30);
+    EXPECT_EQ(graph.get_vertex(d), 40);
+
+    EXPECT_TRUE(graph.contains_edge(c, d, 100));
+
+    EXPECT_FALSE(graph.contains_vertex(a));
+    EXPECT_FALSE(graph.contains_vertex(b));
+
+}

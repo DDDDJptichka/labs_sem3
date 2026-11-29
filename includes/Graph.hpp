@@ -335,4 +335,18 @@ template <typename T, typename E> requires std::equality_comparable<E> class Gra
 
         }
 
+        bool is_empty() const{
+
+            return (vertices.get_count() == 0);
+
+        }
+
+        void clear(){
+
+            vertices.clear();
+            adjacency.clear();
+            adjacency_count = 0;
+
+        }
+
 };

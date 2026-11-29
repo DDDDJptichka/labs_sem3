@@ -186,6 +186,13 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
         }
 
+        void clear(){
+
+            buckets = ArraySequence<ArraySequence<std::pair<TKey, TElement>>>(bucket_count);
+            count = 0;
+
+        }
+
         TElement& operator[](TKey key){
 
             size_t bucket_index = hash_function(key) % bucket_count;

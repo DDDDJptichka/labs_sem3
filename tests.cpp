@@ -1969,3 +1969,60 @@ TEST(TestTape, MoveRightSeveralTimes){
     EXPECT_EQ(tape.read(), U'λ');
 
 }
+
+TEST(TestTape, Clear){
+
+    Tape tape;
+
+    tape.move_right();
+    tape.write(U'1');
+
+    tape.move_right();
+    tape.write(U'0');
+
+    tape.clear();
+
+    EXPECT_EQ(tape.get_head_pos(), 0);
+    EXPECT_EQ(tape.read(), U'∂');
+
+    tape.move_right();
+
+    EXPECT_EQ(tape.read(), U'λ');
+
+    tape.move_right();
+
+    EXPECT_EQ(tape.read(), U'λ');
+
+}
+
+TEST(TestTape, ClearEmptyTape){
+
+    Tape tape;
+
+    tape.clear();
+
+    EXPECT_EQ(tape.get_head_pos(), 0);
+    EXPECT_EQ(tape.read(), U'∂');
+
+}
+
+TEST(TestTape, WriteAfterClear){
+
+    Tape tape;
+
+    tape.move_right();
+    tape.write(U'1');
+
+    tape.clear();
+
+    tape.move_right();
+    tape.write(U'0');
+
+    EXPECT_EQ(tape.get_head_pos(), 1);
+    EXPECT_EQ(tape.read(), U'0');
+
+    tape.move_left();
+
+    EXPECT_EQ(tape.read(), U'∂');
+
+}

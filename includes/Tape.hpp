@@ -91,4 +91,12 @@ class Tape{
 
         }
 
+        void clear(){
+
+            cells.clear();
+            head_pos = 0;
+            cells.add(0, left_marker);
+
+        }
+
 };

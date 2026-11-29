@@ -144,4 +144,16 @@ class Tape{
 
         }
 
+        static const char32_t get_blank_symbol(){
+
+            return blank_symbol;
+
+        }
+
+        static const char32_t get_left_marker(){
+
+            return left_marker;
+
+        }
+
 };

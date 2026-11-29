@@ -2180,3 +2180,15 @@ TEST(TestTape, GetSegmentGuiWithoutMovingHead){
     EXPECT_EQ(tape.read(), U'0');
 
 }
+
+TEST(TestTape, GetBlankSymbol){
+
+    EXPECT_EQ(Tape::get_blank_symbol(), U'λ');
+
+}
+
+TEST(TestTape, GetLeftMarker){
+
+    EXPECT_EQ(Tape::get_left_marker(), U'∂');
+
+}

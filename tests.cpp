@@ -2127,3 +2127,56 @@ TEST(TestTape, ReloadWord){
     EXPECT_EQ(tape.read(), U'λ');
 
 }
+
+TEST(TestTape, GetSymbolGui){
+
+    Tape tape;
+
+    tape.load(U"101");
+
+    EXPECT_EQ(tape.get_symbol_gui(0), U'∂');
+    EXPECT_EQ(tape.get_symbol_gui(1), U'1');
+    EXPECT_EQ(tape.get_symbol_gui(2), U'0');
+    EXPECT_EQ(tape.get_symbol_gui(3), U'1');
+    EXPECT_EQ(tape.get_symbol_gui(100), U'λ');
+
+    EXPECT_EQ(tape.get_head_pos(), 0);
+
+}
+
+TEST(TestTape, GetSegmentGui){
+
+    Tape tape;
+
+    tape.load(U"101");
+
+    EXPECT_EQ(tape.get_seg_gui(0, 6), U"∂101λλ");
+    EXPECT_EQ(tape.get_seg_gui(1, 3), U"101");
+    EXPECT_EQ(tape.get_seg_gui(2, 4), U"01λλ");
+
+}
+
+TEST(TestTape, GetEmptySegmentGui){
+
+    Tape tape;
+
+    EXPECT_EQ(tape.get_seg_gui(0, 0), U"");
+    EXPECT_EQ(tape.get_seg_gui(10, 3), U"λλλ");
+
+}
+
+TEST(TestTape, GetSegmentGuiWithoutMovingHead){
+
+    Tape tape;
+
+    tape.load(U"101");
+
+    tape.move_right();
+    tape.move_right();
+
+    EXPECT_EQ(tape.get_seg_gui(0, 4), U"∂101");
+
+    EXPECT_EQ(tape.get_head_pos(), 2);
+    EXPECT_EQ(tape.read(), U'0');
+
+}

@@ -136,7 +136,7 @@ class Tape{
 
             for (size_t i = from; i < from + length; ++i){
 
-                seg += get_symbol_gui(i);   
+                seg += get_symbol_gui(i);
 
             }
 

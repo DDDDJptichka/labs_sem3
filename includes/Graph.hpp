@@ -217,23 +217,23 @@ template <typename T, typename E> requires std::equality_comparable<E> class Gra
 
         }
 
-        ArraySequence<E> get_edges(size_t id_from, size_t id_to) const{
+        ArraySequence<std::pair<size_t, E>> get_edges(size_t id_from, std::optional<size_t> id_to = std::nullopt) const{
 
-            if (!(contains_vertex(id_from) && contains_vertex(id_to))){
+            if (!(contains_vertex(id_from) && (!id_to.has_value() || contains_vertex(id_to.value())))){
 
                 throw vertex_doesnt_exist("One of the vertices doesn`t exist");
 
             }
 
-            ArraySequence<E> edges;
+            ArraySequence<std::pair<size_t, E>> edges;
             const ArraySequence<Edge>& from_edges = adjacency[id_from];
             size_t from_edges_len = from_edges.get_length();
 
             for (size_t i = 0; i < from_edges_len; ++i){
 
-                if (from_edges[i].id_to == id_to){
+                if (!id_to.has_value() || (from_edges[i].id_to == id_to.value())){
 
-                    edges.append(from_edges[i].value);
+                    edges.append(std::make_pair(from_edges[i].id_to, from_edges[i].value));
 
                 }
 

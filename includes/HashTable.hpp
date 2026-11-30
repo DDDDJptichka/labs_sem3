@@ -86,7 +86,7 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
         }
 
-        const TElement& get(TKey key) const{
+        const TElement& get(TKey key) const override{
 
             size_t bucket_index = hash_function(key) % bucket_count;
             size_t bucket_size = buckets[bucket_index].get_length();
@@ -166,7 +166,7 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
         }
 
-        ArraySequence<TKey> get_keys() const{
+        ArraySequence<TKey> get_keys() const override{
 
             ArraySequence<TKey> keys;
 
@@ -186,14 +186,14 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
         }
 
-        void clear(){
+        void clear() override{
 
             buckets = ArraySequence<ArraySequence<std::pair<TKey, TElement>>>(bucket_count);
             count = 0;
 
         }
 
-        TElement& operator[](TKey key){
+        TElement& operator[](TKey key) override{
 
             size_t bucket_index = hash_function(key) % bucket_count;
             size_t bucket_size = buckets[bucket_index].get_length();
@@ -224,7 +224,7 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
         }
 
-        const TElement& operator[](TKey key) const{
+        const TElement& operator[](TKey key) const override{
 
             size_t bucket_index = hash_function(key) % bucket_count;
             size_t bucket_size = buckets[bucket_index].get_length();

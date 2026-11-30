@@ -10,7 +10,7 @@ class Tape{
 
     private:
 
-        HashTable<size_t, char32_t> cells;
+        HashTable<size_t, char32_t> cells;//IDicitionary
         size_t head_pos = 0;
         static const char32_t blank_symbol = U'λ';
         static const char32_t left_marker = U'∂';
@@ -157,3 +157,6 @@ class Tape{
         }
 
 };
+
+//Tape_gui
+//детерминированность

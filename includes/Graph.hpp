@@ -5,7 +5,7 @@
 
 #include "HashTable.hpp"
 
-template <typename T, typename E> requires std::equality_comparable<E> class Graph{
+template <typename T, typename E> class Graph{
 
     private:
 
@@ -22,14 +22,18 @@ template <typename T, typename E> requires std::equality_comparable<E> class Gra
 
         }
 
-        HashTable<size_t, T> vertices;
+        HashTable<size_t, T> vertices;//todo IDictionary
         HashTable<size_t, ArraySequence<Edge>> adjacency;
-        size_t next_id = 0;
+        size_t next_id = 0;//todo alias на long long int
         size_t adjacency_count = 0;
+
+        //структуры грани, ребра, в грани хранится указатель на начальную, конечную + значение//
+        //сама структура вершины, вней сиквенс входящих рёбер, сиквенс исход//
+
 
     public:
 
-        Graph(size_t bucket_count = 128) : vertices(graph_hash, 128), adjacency(graph_hash, 128){}
+        Graph(size_t bucket_count = 128) : vertices(graph_hash, bucket_count), adjacency(graph_hash, bucket_count){}
 
         size_t add_vertex(const T& value){
 

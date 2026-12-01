@@ -2465,3 +2465,167 @@ TEST(TestTuringMachine, GetStatesCopy){
     EXPECT_FALSE(original_states[0].is_final);
 
 }
+
+TEST(TestTuringMachine, AddTransition){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", true});
+
+    Command cmd{U'0', U'1', Direction::R};
+
+    tm.add_transition("q0", "q1", cmd);
+
+    auto transitions = tm.get_transitions();
+
+    ASSERT_EQ(transitions.get_length(), 1);
+
+    EXPECT_EQ(std::get<0>(transitions[0]), "q0");
+    EXPECT_EQ(std::get<1>(transitions[0]), "q1");
+    EXPECT_EQ(std::get<2>(transitions[0]), cmd);
+
+}
+
+TEST(TestTuringMachine, AddTransitionWithMissingState){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+
+    Command cmd{U'0', U'1', Direction::R};
+
+    EXPECT_THROW(tm.add_transition("q0", "q1", cmd), vertex_doesnt_exist);
+    EXPECT_THROW(tm.add_transition("q1", "q0", cmd), vertex_doesnt_exist);
+
+    EXPECT_EQ(tm.get_transitions().get_length(), 0);
+
+}
+
+TEST(TestTuringMachine, RemoveTransition){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", true});
+
+    Command cmd{U'0', U'1', Direction::R};
+
+    tm.add_transition("q0", "q1", cmd);
+    tm.remove_transition("q0", "q1", cmd);
+
+    EXPECT_EQ(tm.get_transitions().get_length(), 0);
+
+    EXPECT_THROW(tm.remove_transition("q0", "q1", cmd), edge_doesnt_exist);
+
+}
+
+TEST(TestTuringMachine, SelfLoopTransition){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+
+    Command cmd{U'0', U'1', Direction::R};
+
+    tm.add_transition("q0", "q0", cmd);
+
+    auto transitions = tm.get_transitions();
+
+    ASSERT_EQ(transitions.get_length(), 1);
+
+    EXPECT_EQ(std::get<0>(transitions[0]), "q0");
+    EXPECT_EQ(std::get<1>(transitions[0]), "q0");
+    EXPECT_EQ(std::get<2>(transitions[0]), cmd);
+
+}
+
+TEST(TestTuringMachine, RemoveStateWithTransitions){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", false});
+    tm.add_state(State{"q2", true});
+
+    tm.add_transition("q0", "q1", Command{U'0', U'1', Direction::R});
+    tm.add_transition("q1", "q2", Command{U'1', U'0', Direction::L});
+
+    tm.remove_state("q1");
+
+    EXPECT_EQ(tm.get_transitions().get_length(), 0);
+    EXPECT_EQ(tm.get_states().get_length(), 2);
+
+}
+
+TEST(TestTuringMachine, GetTransitionsFromEmptyMachine){
+
+    TuringMachine tm;
+
+    EXPECT_EQ(tm.get_transitions().get_length(), 0);
+
+}
+
+TEST(TestTuringMachine, AddNondeterministicTransition){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", false});
+    tm.add_state(State{"q2", true});
+
+    tm.add_transition("q0", "q1", Command{U'0', U'1', Direction::R});
+
+    EXPECT_THROW(tm.add_transition("q0", "q2", Command(U'0', U'0', Direction::L)), not_determ_move);
+
+    EXPECT_EQ(tm.get_transitions().get_length(), 1);
+
+}
+
+TEST(TestTuringMachine, AddIdenticalTransition){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", true});
+
+    Command cmd{U'0', U'1', Direction::R};
+
+    tm.add_transition("q0", "q1", cmd);
+
+    EXPECT_THROW(tm.add_transition("q0", "q1", cmd), not_determ_move);
+
+    EXPECT_EQ(tm.get_transitions().get_length(), 1);
+
+}
+
+TEST(TestTuringMachine, TransitionsWithDifferentReadSymbols){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", true});
+
+    tm.add_transition("q0", "q1", Command{U'0', U'1', Direction::R});
+
+    EXPECT_NO_THROW(tm.add_transition("q0", "q1", Command(U'1', U'0', Direction::L)));
+
+    EXPECT_EQ(tm.get_transitions().get_length(), 2);
+
+}
+
+TEST(TestTuringMachine, SameReadSymbolFromDifferentStates){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", false});
+    tm.add_state(State{"q2", true});
+
+    tm.add_transition("q0", "q2", Command{U'0', U'1', Direction::R});
+
+    EXPECT_NO_THROW(tm.add_transition("q1", "q2", Command(U'0', U'1', Direction::R)));
+
+    EXPECT_EQ(tm.get_transitions().get_length(), 2);
+
+}

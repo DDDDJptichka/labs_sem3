@@ -108,3 +108,11 @@ class vertex_already_exists : public exception{
         explicit vertex_already_exists(const std::string &msg) : exception(msg){}
 
 };
+
+class not_determ_move : public exception{
+
+    public:
+
+        explicit not_determ_move(const std::string &msg) : exception(msg){}
+
+};

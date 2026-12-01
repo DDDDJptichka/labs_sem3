@@ -54,6 +54,41 @@ class TuringMachine{
 
         }
 
+        void add_transition(const std::string& from, const std::string& to, const Command& command){
 
+            if (!(graph.contains_vertex(from) && graph.contains_vertex(to))){
+
+                throw vertex_doesnt_exist("One of the states doesn`t exist");
+
+            }
+
+            auto cmds = graph.get_edges(from);
+            size_t cmds_count = cmds.get_length();
+
+            for (size_t i = 0; i < cmds_count; ++i){
+
+                if ((command.read == std::get<2>(cmds.get(i)).read)){
+
+                    throw not_determ_move("Transition with this read symbol already exists");
+
+                }
+
+            }
+
+            graph.add_edge(from, to, command);
+
+        }
+
+        void remove_transition(const std::string& from, const std::string& to, const Command& command){
+
+            graph.remove_edge(from, to, command);
+
+        }
+
+        ArraySequence<std::tuple<std::string, std::string, Command>> get_transitions() const{
+
+            return graph.get_edges();
+
+        }
 
 };

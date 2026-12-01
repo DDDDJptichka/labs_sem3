@@ -9,6 +9,7 @@
 #include "Includes/Graph.hpp"
 #include "Includes/Command.hpp"
 #include "Includes/Tape.hpp"
+#include "Includes/TuringMachine.hpp"
 
 struct NonComparableEdge{
     
@@ -2276,5 +2277,191 @@ TEST(TestTape, GetBlankSymbol){
 TEST(TestTape, GetLeftMarker){
 
     EXPECT_EQ(Tape::get_left_marker(), U'∂');
+
+}
+
+TEST(TestTuringMachine, AddState){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", true});
+
+    EXPECT_TRUE(tm.containes_state("q0"));
+    EXPECT_TRUE(tm.containes_state("q1"));
+
+    EXPECT_EQ(tm.get_states().get_length(), 2);
+
+}
+
+TEST(TestTuringMachine, AddStateWithSameName){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+
+    EXPECT_THROW(tm.add_state(State("q0", false)), vertex_already_exists);
+    EXPECT_THROW(tm.add_state(State("q0", true)), vertex_already_exists);
+
+    EXPECT_EQ(tm.get_states().get_length(), 1);
+
+}
+
+TEST(TestTuringMachine, RemoveState){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", true});
+
+    tm.remove_state("q0");
+
+    EXPECT_FALSE(tm.containes_state("q0"));
+    EXPECT_TRUE(tm.containes_state("q1"));
+
+    EXPECT_EQ(tm.get_states().get_length(), 1);
+
+}
+
+TEST(TestTuringMachine, RemoveMissingState){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+
+    EXPECT_THROW(tm.remove_state("q1"), vertex_doesnt_exist);
+
+    EXPECT_EQ(tm.get_states().get_length(), 1);
+    EXPECT_TRUE(tm.containes_state("q0"));
+
+}
+
+TEST(TestTuringMachine, RemoveAllStates){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", true});
+
+    tm.remove_state("q0");
+    tm.remove_state("q1");
+
+    EXPECT_EQ(tm.get_states().get_length(), 0);
+
+    EXPECT_FALSE(tm.containes_state("q0"));
+    EXPECT_FALSE(tm.containes_state("q1"));
+
+}
+
+TEST(TestTuringMachine, AddStateAfterRemoval){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.remove_state("q0");
+
+    EXPECT_NO_THROW(tm.add_state(State("q0", true)));
+
+    auto states = tm.get_states();
+
+    ASSERT_EQ(states.get_length(), 1);
+
+    EXPECT_EQ(states[0].name, "q0");
+    EXPECT_TRUE(states[0].is_final);
+
+}
+
+TEST(TestTuringMachine, ContainesState){
+
+    TuringMachine tm;
+
+    EXPECT_FALSE(tm.containes_state("q0"));
+
+    tm.add_state(State{"q0", false});
+
+    EXPECT_TRUE(tm.containes_state("q0"));
+    EXPECT_FALSE(tm.containes_state("q1"));
+
+    tm.remove_state("q0");
+
+    EXPECT_FALSE(tm.containes_state("q0"));
+
+}
+
+TEST(TestTuringMachine, GetStatesFromEmptyMachine){
+
+    TuringMachine tm;
+
+    EXPECT_EQ(tm.get_states().get_length(), 0);
+
+}
+
+TEST(TestTuringMachine, GetStates){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", false});
+    tm.add_state(State{"q2", true});
+
+    auto states = tm.get_states();
+
+    ASSERT_EQ(states.get_length(), 3);
+
+    for (size_t i = 0; i < states.get_length(); ++i){
+
+        EXPECT_TRUE(tm.containes_state(states[i].name));
+        EXPECT_EQ(states[i].is_final, states[i].name == "q2");
+
+        for (size_t j = 0; j < i; ++j){
+
+            EXPECT_NE(states[i].name, states[j].name);
+
+        }
+
+    }
+
+}
+
+TEST(TestTuringMachine, GetStatesAfterRemoval){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", true});
+
+    tm.remove_state("q0");
+
+    auto states = tm.get_states();
+
+    ASSERT_EQ(states.get_length(), 1);
+
+    EXPECT_EQ(states[0].name, "q1");
+    EXPECT_TRUE(states[0].is_final);
+
+}
+
+TEST(TestTuringMachine, GetStatesCopy){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+
+    auto states = tm.get_states();
+
+    ASSERT_EQ(states.get_length(), 1);
+
+    states[0].name = "q1";
+    states[0].is_final = true;
+
+    EXPECT_TRUE(tm.containes_state("q0"));
+    EXPECT_FALSE(tm.containes_state("q1"));
+
+    auto original_states = tm.get_states();
+
+    ASSERT_EQ(original_states.get_length(), 1);
+
+    EXPECT_EQ(original_states[0].name, "q0");
+    EXPECT_FALSE(original_states[0].is_final);
 
 }

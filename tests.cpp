@@ -371,7 +371,7 @@ TEST(ArraySequenceTest, GetAndSet){
 
 TEST(TestGraph, CreateEmptyGraph){
     
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
     EXPECT_EQ(graph.get_vertex_count(), 0);
     EXPECT_EQ(graph.get_edge_count(), 0);
@@ -380,51 +380,62 @@ TEST(TestGraph, CreateEmptyGraph){
 
 TEST(TestGraph, AddVertices){
    
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    EXPECT_EQ(graph.add_vertex(10), 0);
-    EXPECT_EQ(graph.add_vertex(20), 1);
-    EXPECT_EQ(graph.add_vertex(30), 2);
+    EXPECT_NO_THROW(graph.add_vertex(0, 10));
+    EXPECT_NO_THROW(graph.add_vertex(1, 20));
+    EXPECT_NO_THROW(graph.add_vertex(2, 30));
     EXPECT_EQ(graph.get_vertex_count(), 3);
 
 }
 
 TEST(TestGraph, AddVerticesWithEqualValues){
     
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(10);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 10);
 
-    EXPECT_NE(a, b);
+    EXPECT_EQ(graph.get_vertex(a), graph.get_vertex(b));
     EXPECT_EQ(graph.get_vertex_count(), 2);
     EXPECT_NO_THROW(graph.add_edge(a, b, 7));
     EXPECT_EQ(graph.get_edge_count(), 1);
 
 }
 
-TEST(TestGraph, VertexIdIsNotReused){
-    
-    Graph<int, int> graph;
+TEST(TestGraph, VertexIdCanBeReusedAfterRemoval){
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    graph.remove_vertex(a);
-    auto c = graph.add_vertex(30);
+    Graph<size_t, int, int> graph;
 
-    EXPECT_EQ(c, 2);
-    EXPECT_NE(c, a);
-    EXPECT_NE(c, b);
+    size_t a = 0;
+    size_t b = 1;
+
+    graph.add_vertex(a, 10);
+    graph.add_vertex(b, 20);
+
+    EXPECT_THROW(graph.add_vertex(a, 30), vertex_already_exists);
+    EXPECT_EQ(graph.get_vertex(a), 10);
     EXPECT_EQ(graph.get_vertex_count(), 2);
-    EXPECT_THROW(graph.add_edge(c, a, 1), vertex_doesnt_exist);
+
+    graph.remove_vertex(a);
+    EXPECT_FALSE(graph.contains_vertex(a));
+    EXPECT_THROW(graph.add_edge(b, a, 1), vertex_doesnt_exist);
+
+    EXPECT_NO_THROW(graph.add_vertex(a, 30));
+    EXPECT_EQ(graph.get_vertex(a), 30);
+    EXPECT_EQ(graph.get_vertex_count(), 2);
 
 }
 
 TEST(TestGraph, DirectedEdge){
     
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
     graph.add_edge(a, b, 5);
 
     EXPECT_THROW(graph.remove_edge(b, a, 5), edge_doesnt_exist);
@@ -436,8 +447,9 @@ TEST(TestGraph, DirectedEdge){
 
 TEST(TestGraph, SelfLoop){
     
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     EXPECT_NO_THROW(graph.add_edge(a, a, 5));
     EXPECT_EQ(graph.get_edge_count(), 1);
@@ -451,9 +463,11 @@ TEST(TestGraph, SelfLoop){
 
 TEST(TestGraph, AddIdenticalEdges){
     
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(a, b, 5);
@@ -468,8 +482,9 @@ TEST(TestGraph, AddIdenticalEdges){
 
 TEST(TestGraph, AddEdgeWithMissingVertex){
     
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     EXPECT_THROW(graph.add_edge(999, a, 5), vertex_doesnt_exist);
     EXPECT_THROW(graph.add_edge(a, 999, 5), vertex_doesnt_exist);
@@ -480,9 +495,11 @@ TEST(TestGraph, AddEdgeWithMissingVertex){
 
 TEST(TestGraph, RemoveEdge){
 
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
     graph.add_edge(a, b, 5);
 
     EXPECT_NO_THROW(graph.remove_edge(a, b, 5));
@@ -494,9 +511,11 @@ TEST(TestGraph, RemoveEdge){
 
 TEST(TestGraph, RemoveSpecificParallelEdge){
 
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
     graph.add_edge(a, b, 5);
     graph.add_edge(a, b, 6);
     graph.add_edge(a, b, 7);
@@ -514,9 +533,11 @@ TEST(TestGraph, RemoveSpecificParallelEdge){
 
 TEST(TestGraph, RemoveEdgeDoesNotRemoveReverseEdge){
 
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
     graph.add_edge(a, b, 5);
     graph.add_edge(b, a, 5);
 
@@ -529,8 +550,9 @@ TEST(TestGraph, RemoveEdgeDoesNotRemoveReverseEdge){
 
 TEST(TestGraph, RemoveEdgeWithMissingVertex){
 
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     EXPECT_THROW(graph.remove_edge(999, a, 5), vertex_doesnt_exist);
     EXPECT_THROW(graph.remove_edge(a, 999, 5), vertex_doesnt_exist);
@@ -540,10 +562,13 @@ TEST(TestGraph, RemoveEdgeWithMissingVertex){
 
 TEST(TestGraph, RemoveMissingEdge){
 
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
 
     EXPECT_THROW(graph.remove_edge(a, b, 5), edge_doesnt_exist);
 
@@ -560,8 +585,9 @@ TEST(TestGraph, RemoveMissingEdge){
 
 TEST(TestGraph, RemoveIsolatedVertex){
 
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     EXPECT_NO_THROW(graph.remove_vertex(a));
     EXPECT_EQ(graph.get_vertex_count(), 0);
@@ -572,9 +598,11 @@ TEST(TestGraph, RemoveIsolatedVertex){
 
 TEST(TestGraph, RemoveMissingVertex){
 
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
     graph.add_edge(a, b, 5);
 
     EXPECT_THROW(graph.remove_vertex(999), vertex_doesnt_exist);
@@ -585,10 +613,13 @@ TEST(TestGraph, RemoveMissingVertex){
 
 TEST(TestGraph, RemoveVertexWithOutgoingEdges){
 
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
     graph.add_edge(a, b, 5);
     graph.add_edge(a, c, 6);
     graph.add_edge(b, c, 7);
@@ -603,10 +634,13 @@ TEST(TestGraph, RemoveVertexWithOutgoingEdges){
 
 TEST(TestGraph, RemoveVertexWithIncomingEdges){
 
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
     graph.add_edge(a, b, 5);
     graph.add_edge(c, b, 6);
     graph.add_edge(a, c, 7);
@@ -621,10 +655,13 @@ TEST(TestGraph, RemoveVertexWithIncomingEdges){
 
 TEST(TestGraph, RemoveVertexWithConsecutiveParallelIncomingEdges){
 
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
     graph.add_edge(a, b, 1);
     graph.add_edge(a, b, 2);
     graph.add_edge(a, b, 3);
@@ -641,10 +678,13 @@ TEST(TestGraph, RemoveVertexWithConsecutiveParallelIncomingEdges){
 
 TEST(TestGraph, RemoveVertexWithSelfLoopAndOtherEdges){
 
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
     graph.add_edge(a, a, 1);
     graph.add_edge(a, a, 2);
     graph.add_edge(a, b, 3);
@@ -661,11 +701,15 @@ TEST(TestGraph, RemoveVertexWithSelfLoopAndOtherEdges){
 
 TEST(TestGraph, RemoveVertexAfterIdGap){
 
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
-    auto d = graph.add_vertex(40);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
+    size_t d = 3;
+    graph.add_vertex(d, 40);
     graph.remove_vertex(b);
     graph.add_edge(c, a, 1);
     graph.add_edge(d, a, 2);
@@ -681,9 +725,11 @@ TEST(TestGraph, RemoveVertexAfterIdGap){
 
 TEST(TestGraph, RemoveAllVertices){
 
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
     graph.add_edge(a, b, 1);
     graph.add_edge(b, a, 2);
     graph.add_edge(b, b, 3);
@@ -693,8 +739,9 @@ TEST(TestGraph, RemoveAllVertices){
 
     EXPECT_EQ(graph.get_vertex_count(), 0);
     EXPECT_EQ(graph.get_edge_count(), 0);
-    auto c = graph.add_vertex(30);
-    EXPECT_EQ(c, 2);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
+    EXPECT_TRUE(graph.contains_vertex(c));
     EXPECT_NO_THROW(graph.add_edge(c, c, 4));
     EXPECT_EQ(graph.get_edge_count(), 1);
 
@@ -702,9 +749,11 @@ TEST(TestGraph, RemoveAllVertices){
 
 TEST(TestGraph, CustomVertexAndEdgeTypes){
 
-    Graph<std::string, Command> graph;
-    auto a = graph.add_vertex("S0");
-    auto b = graph.add_vertex("S1");
+    Graph<size_t, std::string, Command> graph;
+    size_t a = 0;
+    graph.add_vertex(a, "S0");
+    size_t b = 1;
+    graph.add_vertex(b, "S1");
 
     Command cmd1{'a', 'b', Direction::R};
     Command cmd2{'b', 'b', Direction::R};
@@ -728,12 +777,12 @@ TEST(TestGraph, CustomVertexAndEdgeTypes){
 
 TEST(TestGraph, ManyVerticesAndEdges){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
     size_t n = 512;
 
     for (size_t i = 0; i < n; ++i){
         
-        EXPECT_EQ(graph.add_vertex(i), i);
+        graph.add_vertex(i, i);
     
     }
 
@@ -762,9 +811,11 @@ TEST(TestGraph, ManyVerticesAndEdges){
 
 TEST(TestGraph, ContainesVertex){
 
-    Graph<int, int> graph;
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    Graph<size_t, int, int> graph;
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     EXPECT_TRUE(graph.contains_vertex(a));
     EXPECT_TRUE(graph.contains_vertex(b));
@@ -779,10 +830,12 @@ TEST(TestGraph, ContainesVertex){
 
 TEST(TestGraph, ContainesEdge){
 
-    Graph<std::string, Command> graph;
+    Graph<size_t, std::string, Command> graph;
 
-    auto a = graph.add_vertex("s1");
-    auto b = graph.add_vertex("s2");
+    size_t a = 0;
+    graph.add_vertex(a, "s1");
+    size_t b = 1;
+    graph.add_vertex(b, "s2");
 
     graph.add_edge(a, b, Command('1', '0', Direction::H));
     graph.add_edge(a, b, Command('0', '2', Direction::R));
@@ -795,10 +848,12 @@ TEST(TestGraph, ContainesEdge){
 
 TEST(TestGraph, ContainesRemovedEdge){
 
-    Graph<std::string, Command> graph;
+    Graph<size_t, std::string, Command> graph;
 
-    auto a = graph.add_vertex("s1");
-    auto b = graph.add_vertex("s2");
+    size_t a = 0;
+    graph.add_vertex(a, "s1");
+    size_t b = 1;
+    graph.add_vertex(b, "s2");
 
     graph.add_edge(a, b, Command('1', '0', Direction::H));
 
@@ -813,9 +868,10 @@ TEST(TestGraph, ContainesRemovedEdge){
 
 TEST(TestGraph, ContainsEdgeWithMissingVertex){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     EXPECT_FALSE(graph.contains_edge(a, 999));
     EXPECT_FALSE(graph.contains_edge(999, a));
@@ -826,10 +882,12 @@ TEST(TestGraph, ContainsEdgeWithMissingVertex){
 
 TEST(TestGraph, ContainsDirectedEdge){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     graph.add_edge(a, b, 5);
 
@@ -841,9 +899,10 @@ TEST(TestGraph, ContainsDirectedEdge){
 
 TEST(TestGraph, ContainsSelfLoop){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     EXPECT_FALSE(graph.contains_edge(a, a));
 
@@ -857,10 +916,12 @@ TEST(TestGraph, ContainsSelfLoop){
 
 TEST(TestGraph, ContainsEdgeWithZeroValue){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     graph.add_edge(a, b, 5);
 
@@ -875,11 +936,14 @@ TEST(TestGraph, ContainsEdgeWithZeroValue){
 
 TEST(TestGraph, ContainsEdgeAfterVertexRemoval){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(b, c, 10);
@@ -895,10 +959,12 @@ TEST(TestGraph, ContainsEdgeAfterVertexRemoval){
 
 TEST(TestGraph, GetVertex){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     EXPECT_EQ(graph.get_vertex(a), 10);
     EXPECT_EQ(graph.get_vertex(b), 20);
@@ -907,9 +973,10 @@ TEST(TestGraph, GetVertex){
 
 TEST(TestGraph, GetConstVertex){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     const auto& const_graph = graph;
 
@@ -919,9 +986,10 @@ TEST(TestGraph, GetConstVertex){
 
 TEST(TestGraph, GetVertexCopy){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     auto value = graph.get_vertex(a);
     value = 100;
@@ -936,9 +1004,10 @@ TEST(TestGraph, GetVertexCopy){
 
 TEST(TestGraph, GetMissingVertex){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     EXPECT_THROW(graph.get_vertex(999), vertex_doesnt_exist);
 
@@ -950,10 +1019,12 @@ TEST(TestGraph, GetMissingVertex){
 
 TEST(TestGraph, SetVertex){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     graph.set_vertex(a, 100);
 
@@ -965,7 +1036,7 @@ TEST(TestGraph, SetVertex){
 
 TEST(TestGraph, SetMissingVertex){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
     EXPECT_THROW(graph.set_vertex(999, 100), vertex_doesnt_exist);
 
@@ -975,11 +1046,11 @@ TEST(TestGraph, SetMissingVertex){
 
 TEST(TestGraph, GetVertices){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    graph.add_vertex(10);
-    graph.add_vertex(20);
-    graph.add_vertex(30);
+    graph.add_vertex(0, 10);
+    graph.add_vertex(1, 20);
+    graph.add_vertex(2, 30);
 
     auto vertices = graph.get_vertices();
 
@@ -1002,7 +1073,7 @@ TEST(TestGraph, GetVertices){
 
 TEST(TestGraph, GetVerticesFromEmptyGraph){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
     EXPECT_EQ(graph.get_vertices().get_length(), 0);
 
@@ -1010,11 +1081,14 @@ TEST(TestGraph, GetVerticesFromEmptyGraph){
 
 TEST(TestGraph, GetVerticesAfterRemoval){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
 
     graph.remove_vertex(b);
 
@@ -1034,9 +1108,10 @@ TEST(TestGraph, GetVerticesAfterRemoval){
 
 TEST(TestGraph, GetVerticesCopy){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     auto vertices = graph.get_vertices();
 
@@ -1053,11 +1128,14 @@ TEST(TestGraph, GetVerticesCopy){
 
 TEST(TestGraph, GetEdges){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
 
     graph.add_edge(a, b, 1);
     graph.add_edge(a, c, 2);
@@ -1085,11 +1163,14 @@ TEST(TestGraph, GetEdges){
 
 TEST(TestGraph, GetAllOutgoingEdges){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
 
     graph.add_edge(a, b, 1);
     graph.add_edge(a, c, 2);
@@ -1121,11 +1202,14 @@ TEST(TestGraph, GetAllOutgoingEdges){
 
 TEST(TestGraph, GetEdgesWithNullopt){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(a, c, 10);
@@ -1148,10 +1232,12 @@ TEST(TestGraph, GetEdgesWithNullopt){
 
 TEST(TestGraph, GetEdgesWithoutConnection){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     EXPECT_EQ(graph.get_edges().get_length(), 0);
     EXPECT_EQ(graph.get_edges(a, b).get_length(), 0);
@@ -1168,9 +1254,10 @@ TEST(TestGraph, GetEdgesWithoutConnection){
 
 TEST(TestGraph, GetSelfLoopEdges){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     graph.add_edge(a, a, 5);
     graph.add_edge(a, a, 10);
@@ -1195,10 +1282,12 @@ TEST(TestGraph, GetSelfLoopEdges){
 
 TEST(TestGraph, GetIdenticalEdges){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(a, b, 5);
@@ -1225,9 +1314,10 @@ TEST(TestGraph, GetIdenticalEdges){
 
 TEST(TestGraph, GetEdgesWithMissingVertex){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     EXPECT_THROW(graph.get_edges(a, 999), vertex_doesnt_exist);
     EXPECT_THROW(graph.get_edges(999, a), vertex_doesnt_exist);
@@ -1240,10 +1330,12 @@ TEST(TestGraph, GetEdgesWithMissingVertex){
 
 TEST(TestGraph, GetEdgesCopy){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     graph.add_edge(a, b, 5);
 
@@ -1276,11 +1368,14 @@ TEST(TestGraph, GetEdgesCopy){
 
 TEST(TestGraph, GetEdgesAfterRemoval){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(a, b, 10);
@@ -1314,10 +1409,12 @@ TEST(TestGraph, GetEdgesAfterRemoval){
 
 TEST(TestGraph, SetEdge){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     graph.add_edge(a, b, 5);
 
@@ -1333,10 +1430,12 @@ TEST(TestGraph, SetEdge){
 
 TEST(TestGraph, SetParallelEdge){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(a, b, 10);
@@ -1366,10 +1465,12 @@ TEST(TestGraph, SetParallelEdge){
 
 TEST(TestGraph, SetIdenticalEdge){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(a, b, 5);
@@ -1394,11 +1495,14 @@ TEST(TestGraph, SetIdenticalEdge){
 
 TEST(TestGraph, SetDirectedEdge){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(b, a, 5);
@@ -1415,9 +1519,10 @@ TEST(TestGraph, SetDirectedEdge){
 
 TEST(TestGraph, SetSelfLoopEdge){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     graph.add_edge(a, a, 5);
 
@@ -1432,10 +1537,12 @@ TEST(TestGraph, SetSelfLoopEdge){
 
 TEST(TestGraph, SetMissingEdge){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     EXPECT_THROW(graph.set_edge(a, b, 5, 100), edge_doesnt_exist);
 
@@ -1450,9 +1557,10 @@ TEST(TestGraph, SetMissingEdge){
 
 TEST(TestGraph, SetEdgeWithMissingVertex){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     EXPECT_THROW(graph.set_edge(a, 999, 5, 100), vertex_doesnt_exist);
     EXPECT_THROW(graph.set_edge(999, a, 5, 100), vertex_doesnt_exist);
@@ -1463,10 +1571,12 @@ TEST(TestGraph, SetEdgeWithMissingVertex){
 
 TEST(TestGraph, SetEdgeWithCommand){
 
-    Graph<std::string, Command> graph;
+    Graph<size_t, std::string, Command> graph;
 
-    auto a = graph.add_vertex("s1");
-    auto b = graph.add_vertex("s2");
+    size_t a = 0;
+    graph.add_vertex(a, "s1");
+    size_t b = 1;
+    graph.add_vertex(b, "s2");
 
     graph.add_edge(a, b, Command('1', '0', Direction::R));
 
@@ -1481,11 +1591,14 @@ TEST(TestGraph, SetEdgeWithCommand){
 
 TEST(TestGraph, GetAllEdges){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(b, c, 10);
@@ -1513,11 +1626,14 @@ TEST(TestGraph, GetAllEdges){
 
 TEST(TestGraph, GetOutgoingEdges){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(a, c, 10);
@@ -1539,11 +1655,14 @@ TEST(TestGraph, GetOutgoingEdges){
 
 TEST(TestGraph, GetIncomingEdges){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(c, b, 10);
@@ -1572,11 +1691,14 @@ TEST(TestGraph, GetIncomingEdges){
 
 TEST(TestGraph, GetEdgesBetweenVertices){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(a, b, 10);
@@ -1599,7 +1721,7 @@ TEST(TestGraph, GetEdgesBetweenVertices){
 
 TEST(TestGraph, GetEdgesFromEmptyGraph){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
     EXPECT_EQ(graph.get_edges().get_length(), 0);
 
@@ -1607,11 +1729,14 @@ TEST(TestGraph, GetEdgesFromEmptyGraph){
 
 TEST(TestGraph, GetVertexDegrees){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
-    auto c = graph.add_vertex(30);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(a, c, 10);
@@ -1630,9 +1755,10 @@ TEST(TestGraph, GetVertexDegrees){
 
 TEST(TestGraph, GetIsolatedVertexDegrees){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     EXPECT_EQ(graph.get_out_degree(a), 0);
     EXPECT_EQ(graph.get_in_degree(a), 0);
@@ -1641,10 +1767,12 @@ TEST(TestGraph, GetIsolatedVertexDegrees){
 
 TEST(TestGraph, GetDegreesWithParallelEdges){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(a, b, 5);
@@ -1660,9 +1788,10 @@ TEST(TestGraph, GetDegreesWithParallelEdges){
 
 TEST(TestGraph, GetDegreesWithSelfLoop){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     graph.add_edge(a, a, 5);
     graph.add_edge(a, a, 10);
@@ -1674,10 +1803,12 @@ TEST(TestGraph, GetDegreesWithSelfLoop){
 
 TEST(TestGraph, GetDegreesAfterRemoval){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(a, b, 10);
@@ -1697,9 +1828,10 @@ TEST(TestGraph, GetDegreesAfterRemoval){
 
 TEST(TestGraph, GetDegreesOfMissingVertex){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     EXPECT_THROW(graph.get_out_degree(999), vertex_doesnt_exist);
     EXPECT_THROW(graph.get_in_degree(999), vertex_doesnt_exist);
@@ -1762,11 +1894,12 @@ TEST(TestHashTable, AddAfterClear){
 
 TEST(TestGraph, IsEmpty){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
     EXPECT_TRUE(graph.is_empty());
 
-    auto a = graph.add_vertex(10);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
 
     EXPECT_FALSE(graph.is_empty());
 
@@ -1778,10 +1911,12 @@ TEST(TestGraph, IsEmpty){
 
 TEST(TestGraph, Clear){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     graph.add_edge(a, b, 5);
     graph.add_edge(a, b, 10);
@@ -1811,17 +1946,21 @@ TEST(TestGraph, Clear){
 
 TEST(TestGraph, AddAfterClear){
 
-    Graph<int, int> graph;
+    Graph<size_t, int, int> graph;
 
-    auto a = graph.add_vertex(10);
-    auto b = graph.add_vertex(20);
+    size_t a = 0;
+    graph.add_vertex(a, 10);
+    size_t b = 1;
+    graph.add_vertex(b, 20);
 
     graph.add_edge(a, b, 5);
 
     graph.clear();
 
-    auto c = graph.add_vertex(30);
-    auto d = graph.add_vertex(40);
+    size_t c = 2;
+    graph.add_vertex(c, 30);
+    size_t d = 3;
+    graph.add_vertex(d, 40);
 
     graph.add_edge(c, d, 100);
 
@@ -2125,59 +2264,6 @@ TEST(TestTape, ReloadWord){
 
     tape.move_right();
     EXPECT_EQ(tape.read(), U'λ');
-
-}
-
-TEST(TestTape, GetSymbolGui){
-
-    Tape tape;
-
-    tape.load(U"101");
-
-    EXPECT_EQ(tape.get_symbol_gui(0), U'∂');
-    EXPECT_EQ(tape.get_symbol_gui(1), U'1');
-    EXPECT_EQ(tape.get_symbol_gui(2), U'0');
-    EXPECT_EQ(tape.get_symbol_gui(3), U'1');
-    EXPECT_EQ(tape.get_symbol_gui(100), U'λ');
-
-    EXPECT_EQ(tape.get_head_pos(), 0);
-
-}
-
-TEST(TestTape, GetSegmentGui){
-
-    Tape tape;
-
-    tape.load(U"101");
-
-    EXPECT_EQ(tape.get_seg_gui(0, 6), U"∂101λλ");
-    EXPECT_EQ(tape.get_seg_gui(1, 3), U"101");
-    EXPECT_EQ(tape.get_seg_gui(2, 4), U"01λλ");
-
-}
-
-TEST(TestTape, GetEmptySegmentGui){
-
-    Tape tape;
-
-    EXPECT_EQ(tape.get_seg_gui(0, 0), U"");
-    EXPECT_EQ(tape.get_seg_gui(10, 3), U"λλλ");
-
-}
-
-TEST(TestTape, GetSegmentGuiWithoutMovingHead){
-
-    Tape tape;
-
-    tape.load(U"101");
-
-    tape.move_right();
-    tape.move_right();
-
-    EXPECT_EQ(tape.get_seg_gui(0, 4), U"∂101");
-
-    EXPECT_EQ(tape.get_head_pos(), 2);
-    EXPECT_EQ(tape.read(), U'0');
 
 }
 

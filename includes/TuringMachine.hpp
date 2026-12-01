@@ -5,11 +5,11 @@
 #include "State.hpp"
 #include "Command.hpp"
 
-class TuringMachine{
+template <typename T> class TuringMachine{
 
     private:
 
-        Graph<State, Command> graph;
+        Graph<T, State, Command> graph;
         Tape tape;
 
         size_t id_curr_state = 0;

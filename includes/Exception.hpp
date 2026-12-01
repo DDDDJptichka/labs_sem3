@@ -100,3 +100,11 @@ class wrong_delta_action : public exception{
         explicit wrong_delta_action(const std::string &msg) : exception(msg){}
 
 };
+
+class vertex_already_exists : public exception{
+
+    public:
+
+        explicit vertex_already_exists(const std::string &msg) : exception(msg){}
+
+};

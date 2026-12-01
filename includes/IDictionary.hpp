@@ -17,7 +17,7 @@ template <class TKey, class TElement> class IDictionary{
         virtual const TElement& operator[](TKey key) const = 0;
         virtual ArraySequence<TKey> get_keys() const = 0;
         virtual void clear() = 0;
-        
+
         virtual ~IDictionary() = default;
 
 };

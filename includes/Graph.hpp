@@ -1,92 +1,110 @@
 #pragma once
 
-#include <concepts>
 #include <optional>
+#include <memory>
+#include <tuple>
 
+#include "IDictionary.hpp"  
 #include "HashTable.hpp"
 
-template <typename T, typename E> class Graph{
+template <typename Id, typename T, typename E> class Graph{
 
     private:
 
+        struct Edge;
+        struct Vertex;
+
+        using VertexPtr = std::shared_ptr<Vertex>;
+        using EdgePtr = std::shared_ptr<Edge>;
+        using WeakVertexPtr = std::weak_ptr<Vertex>;
+
         struct Edge{
 
-            size_t id_to;
+            WeakVertexPtr from;
+            WeakVertexPtr to;
             E value;
 
         };
 
-        static size_t graph_hash(const size_t id){
+        struct Vertex{
 
-            return id;
+            Id id;
+            T value;
+            ArraySequence<EdgePtr> incoming_edges;
+            ArraySequence<EdgePtr> outgoing_edges;
 
-        }
+        };
 
-        HashTable<size_t, T> vertices;//todo IDictionary
-        HashTable<size_t, ArraySequence<Edge>> adjacency;
-        size_t next_id = 0;//todo alias на long long int
+        std::unique_ptr<IDictionary<Id, VertexPtr>> vertices;
         size_t adjacency_count = 0;
-
-        //структуры грани, ребра, в грани хранится указатель на начальную, конечную + значение//
-        //сама структура вершины, вней сиквенс входящих рёбер, сиквенс исход//
-
 
     public:
 
-        Graph(size_t bucket_count = 128) : vertices(graph_hash, bucket_count), adjacency(graph_hash, bucket_count){}
+        Graph(std::unique_ptr<IDictionary<Id, VertexPtr>> verts = std::make_unique<HashTable<Id, VertexPtr>>()) : vertices(std::move(verts)){}
 
-        size_t add_vertex(const T& value){
+        void add_vertex(const Id& id, const T& value){
 
-            size_t id = next_id++;
+            if (vertices->contains_key(id)){
 
-            vertices.add(id, value);
-            adjacency.add(id, ArraySequence<Edge>());
+                throw vertex_already_exists("Vertex ID already exists");
 
-            return id;
+            }
+
+            auto vertex = std::make_shared<Vertex>(id, value);
+            vertices->add(id, vertex);
 
         }
 
-        void add_edge(size_t id_from, size_t id_to, const E& value){
+            void add_edge(const Id& id_from, const Id& id_to, const E& value){
 
-            if (!(vertices.contains_key(id_from) && vertices.contains_key(id_to))){
+                if (!(vertices->contains_key(id_from) && vertices->contains_key(id_to))){
+
+                    throw vertex_doesnt_exist("One of the vertices doesn`t exist");
+
+                }
+
+                auto from = vertices->get(id_from);
+                auto to = vertices->get(id_to);
+
+                auto edge = std::make_shared<Edge>(from, to, value);
+
+                from->outgoing_edges.append(edge);
+                to->incoming_edges.append(edge);
+
+                ++adjacency_count;
+
+            }
+
+        void remove_edge(const Id& id_from, const Id& id_to, const E& value){
+
+            if (!(vertices->contains_key(id_from) && vertices->contains_key(id_to))){
 
                 throw vertex_doesnt_exist("One of the vertices doesn`t exist");
 
             }
 
-            adjacency[id_from].append(Edge(id_to, value));
-            ++adjacency_count;
+            auto from = vertices->get(id_from);
+            auto to = vertices->get(id_to);
 
-        }
+            size_t outg_count = from->outgoing_edges.get_length();
 
-        void remove_vertex(size_t id){
+            for (size_t i = 0; i < outg_count; ++i){
 
-            if (!vertices.contains_key(id)){
+                auto edge = from->outgoing_edges[i];
 
-                throw vertex_doesnt_exist("One of the vertices doesn`t exist");
+                if ((edge->to.lock() == to) && (edge->value == value)){
 
-            }
+                    size_t inc_count = to->incoming_edges.get_length();
 
-            if (adjacency.contains_key(id)){
+                    for (size_t j = 0; j < inc_count; ++j){
 
-                adjacency_count -= adjacency[id].get_length();
-                adjacency.remove(id);
+                        if (to->incoming_edges[j] == edge){
 
-            }
-
-            for (size_t i = 0; i < next_id; ++i){
-
-                if (adjacency.contains_key(i)){
-
-                    ArraySequence<Edge>& i_edges = adjacency[i];
-
-                    for (int j = 0; j < i_edges.get_length(); ++j){
-
-                        if (i_edges[j].id_to == id){
-
-                            i_edges.remove_at(j);
+                            to->incoming_edges.remove_at(j);
+                            from->outgoing_edges.remove_at(i);
                             --adjacency_count;
-                            --j;
+
+                            return;
 
                         }
 
@@ -96,46 +114,44 @@ template <typename T, typename E> class Graph{
 
             }
 
-            vertices.remove(id);
+            throw edge_doesnt_exist("Edge doesn`t exist");
 
         }
 
-        void remove_edge(size_t id_from, size_t id_to, const E& value){
+        void remove_vertex(const Id& id){
 
-            if (!(vertices.contains_key(id_from) && vertices.contains_key(id_to))){
+            if (!vertices->contains_key(id)){
 
-                throw vertex_doesnt_exist("One of the vertices doesn`t exist");
-
-            }
-
-            if (!adjacency.contains_key(id_from)){
-
-                throw edge_doesnt_exist("Edge doesn`t exist");
+                throw vertex_doesnt_exist("Vertex doesn`t exist");
 
             }
 
-            ArraySequence<Edge>& from_edges = adjacency[id_from];
-            size_t from_edges_count = from_edges.get_length();
+            auto vertex = vertices->get(id);
+            size_t outg_count = vertex->outgoing_edges.get_length();
+            
+            for (size_t i = 0; i < outg_count; ++i){
 
-            for (size_t i = 0; i < from_edges_count; ++i){
-
-                if ((from_edges[i].id_to == id_to) && (from_edges[i].value == value)){
-
-                    from_edges.remove_at(i);
-                    --adjacency_count;
-                    return;
-
-                }
+                auto edge = vertex->outgoing_edges[0];
+                remove_edge(id, edge->to.lock()->id, edge->value);
 
             }
 
-            throw edge_doesnt_exist("Edge doesn`t exist");
+            size_t inc_count = vertex->incoming_edges.get_length();
+
+            for (size_t i = 0; i < inc_count; ++i){
+
+                auto edge = vertex->incoming_edges[0];
+                remove_edge(edge->from.lock()->id, id, edge->value);
+
+            }
+
+            vertices->remove(id);
 
         }
 
         size_t get_vertex_count() const{
 
-            return vertices.get_count();
+            return vertices->get_count();
 
         }
 
@@ -145,13 +161,13 @@ template <typename T, typename E> class Graph{
 
         }
 
-        bool contains_vertex(const size_t id) const{
+        bool contains_vertex(const Id& id) const{
 
-            return vertices.contains_key(id);
+            return vertices->contains_key(id);
 
         }
 
-        bool contains_edge(const size_t id_from, const size_t id_to, const std::optional<E>& value = std::nullopt) const{
+        bool contains_edge(const Id& id_from, const Id& id_to, const std::optional<E>& value = std::nullopt) const{/////////////
 
             if (!(contains_vertex(id_from) && contains_vertex(id_to))){
 
@@ -159,14 +175,15 @@ template <typename T, typename E> class Graph{
 
             }
 
-            const ArraySequence<Edge>& from_edges = adjacency[id_from];
-            size_t from_edges_len = from_edges.get_length();
+            auto to = vertices->get(id_to);
+            const auto& edges = vertices->get(id_from)->outgoing_edges;
+            size_t outg_edges_len = edges.get_length();
 
-            for (size_t i = 0; i < from_edges_len; ++i){
+            for (size_t i = 0; i < outg_edges_len; ++i){
 
-                if (from_edges[i].id_to == id_to){
+                if (edges[i]->to.lock() == to){
 
-                    if (!(value.has_value()) || (from_edges[i].value == value.value())){
+                    if (!(value.has_value()) || (edges[i]->value == value.value())){
 
                         return true;
 
@@ -180,7 +197,7 @@ template <typename T, typename E> class Graph{
 
         }
 
-        T get_vertex(size_t id) const{
+        const T& get_vertex(const Id& id) const{
 
             if (!(contains_vertex(id))){
 
@@ -188,11 +205,11 @@ template <typename T, typename E> class Graph{
 
             }
 
-            return vertices.get(id);
+            return vertices->get(id)->value;
 
         }
 
-        void set_vertex(size_t id, const T& value){
+        void set_vertex(const Id& id, const T& value){
 
             if (!(contains_vertex(id))){
 
@@ -200,29 +217,29 @@ template <typename T, typename E> class Graph{
 
             }
 
-            vertices[id] = value;
+            vertices->get(id)->value = value;
 
         }
 
-        ArraySequence<std::pair<size_t, T>> get_vertices() const{
+        ArraySequence<std::pair<Id, T>> get_vertices() const{
 
-            ArraySequence<std::pair<size_t, T>> vrt_values;
-            ArraySequence<size_t> vrt_keys = vertices.get_keys();
+            ArraySequence<std::pair<Id, T>> res;
+            ArraySequence<Id> vrt_keys = vertices->get_keys();
 
-            size_t vrt_keys_count = get_vertex_count();
+            size_t vrt_keys_count = vrt_keys.get_length();
 
             for (size_t i = 0; i < vrt_keys_count; ++i){
 
-                vrt_values.append(std::make_pair(vrt_keys[i], vertices[vrt_keys[i]]));
+                res.append(std::make_pair(vrt_keys[i], vertices->get(vrt_keys[i])->value));
 
             }
 
-            return vrt_values;
+            return res;
 
         }
 
-        ArraySequence<std::tuple<size_t, size_t, E>> get_edges(std::optional<size_t> id_from = std::nullopt, 
-            std::optional<size_t> id_to = std::nullopt) const{
+        ArraySequence<std::tuple<Id, Id, E>> get_edges(std::optional<Id> id_from = std::nullopt, 
+            std::optional<Id> id_to = std::nullopt) const{
 
             if (!((!id_from.has_value() || (contains_vertex(id_from.value()))) && (!id_to.has_value() || contains_vertex(id_to.value())))){
 
@@ -230,8 +247,24 @@ template <typename T, typename E> class Graph{
 
             }
 
-            ArraySequence<std::tuple<size_t, size_t, E>> edges;
-            ArraySequence<size_t> ids_from;
+            ArraySequence<std::tuple<Id, Id, E>> edges;
+
+            if (!id_from.has_value() && id_to.has_value()){
+
+                const ArraySequence<EdgePtr>& inc_edges = vertices->get(id_to.value())->incoming_edges;
+                size_t inc_edges_count = inc_edges.get_length();
+
+                for(size_t i = 0; i < inc_edges_count; ++i){
+
+                    edges.append(std::make_tuple(inc_edges[i]->from.lock()->id, id_to.value(), inc_edges[i]->value));
+
+                }
+
+                return edges;
+
+            }
+
+            ArraySequence<Id> ids_from;
 
             if (id_from.has_value()){
 
@@ -240,7 +273,7 @@ template <typename T, typename E> class Graph{
             }
             else{
 
-                ids_from = vertices.get_keys();
+                ids_from = vertices->get_keys();
 
             }
 
@@ -248,26 +281,26 @@ template <typename T, typename E> class Graph{
 
             for (size_t i = 0; i < ids_from_len; ++i){
 
-                const ArraySequence<Edge>& from_edges = adjacency[ids_from[i]];
-                size_t from_edges_len = from_edges.get_length();
+                const ArraySequence<EdgePtr>& outg_edges = vertices->get(ids_from[i])->outgoing_edges;
+                size_t outg_edges_len = outg_edges.get_length();
 
-                for (size_t j = 0; j < from_edges_len; ++j){
+                for (size_t j = 0; j < outg_edges_len; ++j){
 
-                    if (!id_to.has_value() || (from_edges[j].id_to == id_to.value())){
+                    if (!id_to.has_value() || (outg_edges[j]->to.lock()->id == id_to.value())){
 
-                        edges.append(std::make_tuple(ids_from[i] ,from_edges[j].id_to, from_edges[j].value));
+                        edges.append(std::make_tuple(ids_from[i], outg_edges[j]->to.lock()->id, outg_edges[j]->value));
 
                     }
 
                 }
         
-        }
+            }
 
             return edges;
 
         }
 
-        void set_edge(size_t id_from, size_t id_to, const E& old_value, const E& new_value){
+        void set_edge(const Id& id_from, const Id& id_to, const E& old_value, const E& new_value){
 
             if (!(contains_vertex(id_from) && contains_vertex(id_to))){
 
@@ -275,14 +308,14 @@ template <typename T, typename E> class Graph{
 
             }
 
-            ArraySequence<Edge>& from_edges = adjacency[id_from];
-            size_t from_edges_len = from_edges.get_length();
+            ArraySequence<EdgePtr>& outg_edges = vertices->get(id_from)->outgoing_edges;
+            size_t outg_edges_len = outg_edges.get_length();
 
-            for (size_t i = 0; i < from_edges_len; ++i){
+            for (size_t i = 0; i < outg_edges_len; ++i){
 
-                if ((from_edges[i].id_to == id_to) && (from_edges[i].value == old_value)){
+                if ((outg_edges[i]->to.lock()->id == id_to) && (outg_edges[i]->value == old_value)){
 
-                    from_edges[i].value = new_value;
+                    outg_edges[i]->value = new_value;
                     
                     return;
 
@@ -294,7 +327,7 @@ template <typename T, typename E> class Graph{
 
         }
 
-        size_t get_out_degree(size_t id) const{
+        size_t get_out_degree(const Id& id) const{
 
             if (!(contains_vertex(id))){
 
@@ -302,11 +335,11 @@ template <typename T, typename E> class Graph{
 
             }
 
-            return adjacency[id].get_length();
+            return  vertices->get(id)->outgoing_edges.get_length();
 
         }
 
-        size_t get_in_degree(size_t id) const{
+        size_t get_in_degree(const Id& id) const{
 
             if (!(contains_vertex(id))){
 
@@ -314,41 +347,19 @@ template <typename T, typename E> class Graph{
 
             }
 
-            ArraySequence<size_t> ids_from = vertices.get_keys(); 
-            size_t ids_from_len = ids_from.get_length();
-            size_t inc_count = 0;
-
-            for (size_t i = 0; i < ids_from_len; ++i){
-
-                const ArraySequence<Edge>& from_edges = adjacency[ids_from[i]];
-                size_t from_edges_len = from_edges.get_length();
-
-                for (size_t j = 0; j < from_edges_len; ++j){
-
-                    if (from_edges[j].id_to == id){
-
-                        ++inc_count;
-
-                    }
-
-                }
-
-            }
-
-            return inc_count;
+            return vertices->get(id)->incoming_edges.get_length();
 
         }
 
         bool is_empty() const{
 
-            return (vertices.get_count() == 0);
+            return (vertices->get_count() == 0);
 
         }
 
         void clear(){
 
-            vertices.clear();
-            adjacency.clear();
+            vertices->clear();
             adjacency_count = 0;
 
         }

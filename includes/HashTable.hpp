@@ -1,6 +1,7 @@
 #pragma once
 
-#include <cstddef>
+#include <memory>
+#include <functional>
 
 #include "ArraySequence.hpp"
 #include "IDictionary.hpp"
@@ -39,7 +40,7 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
     public:
 
-        HashTable(size_t (*hash_function)(TKey), size_t bucket_count){
+        HashTable(size_t (*hash_function)(TKey) = [](TKey key){return std::hash<TKey>()(key);}, size_t bucket_count = 128){
 
             if (bucket_count == 0){
 
@@ -126,7 +127,7 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
         void add(TKey key, TElement element) override{
 
-            if (contains_key(key) == 1){
+            if (contains_key(key)){
 
                 throw key_already_exists("Key Already Exists");
 

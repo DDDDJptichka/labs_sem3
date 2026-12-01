@@ -10,24 +10,28 @@ class Tape{
 
     private:
 
-        HashTable<size_t, char32_t> cells;//IDicitionary
+        std::unique_ptr<IDictionary<size_t, char32_t>> cells;//IDicitionary
         size_t head_pos = 0;
         static const char32_t blank_symbol = U'λ';
         static const char32_t left_marker = U'∂';
 
-        static size_t tape_hash(size_t key){
-
-            return key;
-
-        }
-
     public:
 
-        Tape(size_t bucket_count = 128) : cells(tape_hash, bucket_count){cells.add(0, left_marker);}
+        Tape(std::unique_ptr<IDictionary<size_t, char32_t>> clls = std::make_unique<HashTable<size_t, char32_t>>()) : cells(std::move(clls)){
+            
+            cells->add(0, left_marker);
+        
+        }
 
         char32_t read() const{
 
-            return get_symbol_gui(head_pos);
+            if (!cells->contains_key(head_pos)){
+
+                return blank_symbol;
+
+            }
+
+            return cells->get(head_pos);
 
         }
 
@@ -47,9 +51,9 @@ class Tape{
 
             if (symbol == blank_symbol){
 
-                if (cells.contains_key(head_pos)){
+                if (cells->contains_key(head_pos)){
 
-                    cells.remove(head_pos);
+                    cells->remove(head_pos);
 
                 }
 
@@ -57,7 +61,7 @@ class Tape{
 
             }
 
-            cells[head_pos] = symbol;
+            (*cells)[head_pos] = symbol;
 
         }
 
@@ -87,9 +91,9 @@ class Tape{
 
         void clear(){
 
-            cells.clear();
+            cells->clear();
             head_pos = 0;
-            cells.add(0, left_marker);
+            cells->add(0, left_marker);
 
         }
 
@@ -118,32 +122,6 @@ class Tape{
 
         }
 
-        char32_t get_symbol_gui(size_t pos) const{
-
-            if (!cells.contains_key(pos)){
-
-                return blank_symbol;
-
-            }
-
-            return cells[pos];
-
-        }
-
-        std::u32string get_seg_gui(size_t from, size_t length) const{
-
-            std::u32string seg;
-
-            for (size_t i = from; i < from + length; ++i){
-
-                seg += get_symbol_gui(i);
-
-            }
-
-            return seg;
-
-        }
-
         static const char32_t get_blank_symbol(){
 
             return blank_symbol;
@@ -158,5 +136,4 @@ class Tape{
 
 };
 
-//Tape_gui
 //детерминированность

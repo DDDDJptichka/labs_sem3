@@ -160,7 +160,19 @@ class TuringMachine{
 
         }
 
-        //void run()
+        void run(size_t max_step_count){
+
+            for (size_t i = 0; i < max_step_count; ++i){
+
+                if (!make_step()){
+
+                    return;
+
+                }
+
+            }
+
+        }
 
         std::optional<std::string> get_curr_state() const{
 

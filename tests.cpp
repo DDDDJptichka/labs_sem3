@@ -2804,3 +2804,57 @@ TEST(TestTuringMachine, Clear){
     EXPECT_THROW(tm.make_step(), machine_not_started);
 
 }
+
+TEST(TestTuringMachine, RunUntilFinalState){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", false});
+    tm.add_state(State{"q2", true});
+
+    tm.add_transition("q0", "q1", Command{U'∂', U'∂', Direction::R});
+    tm.add_transition("q1", "q1", Command{U'1', U'0', Direction::R});
+    tm.add_transition("q1", "q2", Command{U'λ', U'λ', Direction::L});
+
+    tm.load_word(U"111");
+    tm.set_start("q0");
+
+    tm.run(100);
+
+    EXPECT_EQ(tm.get_curr_state(), "q2");
+    EXPECT_EQ(tm.get_tape().get_head_pos(), 3);
+    EXPECT_EQ(tm.get_tape().read(), U'0');
+
+    EXPECT_FALSE(tm.make_step());
+
+}
+
+TEST(TestTuringMachine, RunWithStepLimit){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+
+    tm.add_transition("q0", "q0", Command{U'∂', U'∂', Direction::R});
+    tm.add_transition("q0", "q0", Command{U'λ', U'1', Direction::R});
+
+    tm.set_start("q0");
+
+    tm.run(100);
+
+    EXPECT_EQ(tm.get_curr_state(), "q0");
+    EXPECT_EQ(tm.get_tape().get_head_pos(), 100);
+
+    EXPECT_TRUE(tm.make_step());
+    EXPECT_EQ(tm.get_tape().get_head_pos(), 101);
+
+}
+
+TEST(TestTuringMachine, RunWithoutStart){
+
+    TuringMachine tm;
+
+    EXPECT_THROW(tm.run(100), machine_not_started);
+
+}

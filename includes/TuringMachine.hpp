@@ -27,6 +27,12 @@ class TuringMachine{
 
         void remove_state(const std::string& state_name){
 
+            if (id_curr_state.has_value() && (id_curr_state.value() == state_name)){
+
+                id_curr_state = std::nullopt;
+
+            }
+
             graph.remove_vertex(state_name);
 
         }

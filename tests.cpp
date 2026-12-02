@@ -2858,3 +2858,23 @@ TEST(TestTuringMachine, RunWithoutStart){
     EXPECT_THROW(tm.run(100), machine_not_started);
 
 }
+
+TEST(TestTuringMachine, RemoveCurrentState){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", true});
+
+    tm.set_start("q0");
+
+    tm.remove_state("q1");
+
+    EXPECT_EQ(tm.get_curr_state(), "q0");
+
+    tm.remove_state("q0");
+
+    EXPECT_FALSE(tm.get_curr_state().has_value());
+    EXPECT_THROW(tm.make_step(), machine_not_started);
+
+}

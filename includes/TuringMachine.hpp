@@ -91,4 +91,73 @@ class TuringMachine{
 
         }
 
+        void load_word(const std::u32string& word){
+
+            tape.load(word);
+            id_curr_state = std::nullopt;
+
+        }
+
+        void set_start(const std::string& start_name){
+
+            if (!graph.contains_vertex(start_name)){
+
+                throw vertex_doesnt_exist("State doesn`rt exist");
+
+            }
+
+            id_curr_state = start_name;
+
+        }
+
+        bool make_step(){
+
+            if (!id_curr_state.has_value()){
+
+                throw machine_not_started("Machine isn`t started");
+
+            }
+
+            if (graph.get_vertex(id_curr_state.value()).is_final){
+
+                return false;
+
+            }
+
+            ArraySequence<std::tuple<std::string, std::string, Command>> cmds = graph.get_edges(id_curr_state.value());
+            char32_t curr_symbol = tape.read();
+            size_t cmds_count = cmds.get_length();
+
+            for (size_t i = 0; i < cmds_count; ++i){
+
+                Command curr_command = std::get<2>(cmds[i]);
+                Direction dir = curr_command.move;
+
+                if (curr_symbol == curr_command.read){
+
+                    tape.write(curr_command.write);
+                    
+                    if (dir == Direction::R){
+
+                        tape.move_right();
+
+                    }
+                    else if (dir == Direction::L){
+
+                        tape.move_left();
+
+                    }
+                    
+                    id_curr_state = std::get<1>(cmds[i]);
+
+                    return true;
+
+                }
+
+            }
+
+            return false;
+
+        }
+
 };

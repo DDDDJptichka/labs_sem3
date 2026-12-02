@@ -2629,3 +2629,101 @@ TEST(TestTuringMachine, SameReadSymbolFromDifferentStates){
     EXPECT_EQ(tm.get_transitions().get_length(), 2);
 
 }
+
+TEST(TestTuringMachine, StepWithoutStart){
+
+    TuringMachine tm;
+
+    EXPECT_THROW(tm.make_step(), machine_not_started);
+
+}
+
+TEST(TestTuringMachine, SetMissingStartState){
+
+    TuringMachine tm;
+
+    EXPECT_THROW(tm.set_start("q0"), vertex_doesnt_exist);
+
+}
+
+TEST(TestTuringMachine, StepFromFinalState){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", true});
+    tm.add_state(State{"q1", false});
+
+    tm.add_transition("q0", "q1", Command{U'∂', U'∂', Direction::R});
+
+    tm.set_start("q0");
+
+    EXPECT_FALSE(tm.make_step());
+
+}
+
+TEST(TestTuringMachine, StepWithoutSuitableTransition){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", true});
+
+    tm.add_transition("q0", "q1", Command{U'1', U'0', Direction::R});
+
+    tm.load_word(U"1");
+    tm.set_start("q0");
+
+    EXPECT_FALSE(tm.make_step());
+
+}
+
+TEST(TestTuringMachine, MakeSteps){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", false});
+    tm.add_state(State{"q2", false});
+    tm.add_state(State{"q3", false});
+    tm.add_state(State{"q4", true});
+
+    tm.add_transition("q0", "q1", Command{U'∂', U'∂', Direction::R});
+    tm.add_transition("q1", "q2", Command{U'1', U'0', Direction::R});
+    tm.add_transition("q2", "q3", Command{U'1', U'1', Direction::L});
+    tm.add_transition("q3", "q4", Command{U'0', U'0', Direction::H});
+
+    tm.load_word(U"11");
+    tm.set_start("q0");
+
+    EXPECT_TRUE(tm.make_step());
+    EXPECT_TRUE(tm.make_step());
+    EXPECT_TRUE(tm.make_step());
+    EXPECT_TRUE(tm.make_step());
+
+    EXPECT_FALSE(tm.make_step());
+
+}
+
+TEST(TestTuringMachine, LoadWordAfterStart){
+
+    TuringMachine tm;
+
+    tm.add_state(State{"q0", false});
+    tm.add_state(State{"q1", true});
+
+    tm.add_transition("q0", "q1", Command{U'∂', U'∂', Direction::R});
+
+    tm.load_word(U"101");
+    tm.set_start("q0");
+
+    EXPECT_TRUE(tm.make_step());
+
+    tm.load_word(U"010");
+
+    EXPECT_THROW(tm.make_step(), machine_not_started);
+
+    tm.set_start("q0");
+
+    EXPECT_TRUE(tm.make_step());
+
+}

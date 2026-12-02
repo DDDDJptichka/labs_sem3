@@ -116,3 +116,11 @@ class not_determ_move : public exception{
         explicit not_determ_move(const std::string &msg) : exception(msg){}
 
 };
+
+class machine_not_started : public exception{
+
+    public:
+
+        explicit machine_not_started(const std::string &msg) : exception(msg){}
+
+};

@@ -160,4 +160,26 @@ class TuringMachine{
 
         }
 
+        //void run()
+
+        std::optional<std::string> get_curr_state() const{
+
+            return id_curr_state;
+
+        }
+
+        const Tape& get_tape() const{
+
+            return tape;
+
+        }
+
+        void clear(){
+
+            graph.clear();
+            tape.clear();
+            id_curr_state = std::nullopt;
+
+        }
+
 };

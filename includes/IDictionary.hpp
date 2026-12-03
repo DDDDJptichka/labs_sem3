@@ -2,6 +2,8 @@
 
 #include <cstddef>
 
+#include "ArraySequence.hpp"
+
 template <class TKey, class TElement> class IDictionary{
 
     public:

@@ -10,7 +10,7 @@ class Tape{
 
     private:
 
-        std::unique_ptr<IDictionary<size_t, char32_t>> cells;//IDicitionary
+        std::unique_ptr<IDictionary<size_t, char32_t>> cells;
         size_t head_pos = 0;
         static const char32_t blank_symbol = U'λ';
         static const char32_t left_marker = U'∂';
@@ -62,6 +62,18 @@ class Tape{
             }
 
             (*cells)[head_pos] = symbol;
+
+        }
+
+        char32_t get_symbol(size_t pos) const{
+
+            if (!cells->contains_key(pos)){
+
+                return blank_symbol;
+
+            }
+
+            return cells->get(pos);
 
         }
 

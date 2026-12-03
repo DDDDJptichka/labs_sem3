@@ -167,7 +167,7 @@ template <typename Id, typename T, typename E> class Graph{
 
         }
 
-        bool contains_edge(const Id& id_from, const Id& id_to, const std::optional<E>& value = std::nullopt) const{/////////////
+        bool contains_edge(const Id& id_from, const Id& id_to, const std::optional<E>& value = std::nullopt) const{
 
             if (!(contains_vertex(id_from) && contains_vertex(id_to))){
 

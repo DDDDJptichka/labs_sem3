@@ -202,7 +202,7 @@ template <class T> class ArraySequence : public Sequence<T>{
 
         }
 
-        void remove_at(int index){
+        void remove_at(int index) override{
 
             if ((index < 0) || (index >= size)){
 

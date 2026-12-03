@@ -2878,3 +2878,25 @@ TEST(TestTuringMachine, RemoveCurrentState){
     EXPECT_THROW(tm.make_step(), machine_not_started);
 
 }
+
+TEST(TestGraph, CreateFromDictionary){
+
+    Graph<int, int, int> graph = Graph<int, int, int>::from_any_dict<HashTable>();
+
+    EXPECT_TRUE(graph.is_empty());
+    EXPECT_EQ(graph.get_vertex_count(), 0);
+    EXPECT_EQ(graph.get_edge_count(), 0);
+
+    graph.add_vertex(1, 10);
+    graph.add_vertex(2, 20);
+
+    graph.add_edge(1, 2, 100);
+
+    EXPECT_EQ(graph.get_vertex_count(), 2);
+    EXPECT_EQ(graph.get_edge_count(), 1);
+
+    EXPECT_EQ(graph.get_vertex(1), 10);
+    EXPECT_EQ(graph.get_vertex(2), 20);
+    EXPECT_TRUE(graph.contains_edge(1, 2, 100));
+
+}

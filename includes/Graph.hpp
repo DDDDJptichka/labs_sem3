@@ -38,9 +38,17 @@ template <typename Id, typename T, typename E> class Graph{
         std::unique_ptr<IDictionary<Id, VertexPtr>> vertices;
         size_t adjacency_count = 0;
 
+        Graph(std::unique_ptr<IDictionary<Id, VertexPtr>> verts) : vertices(std::move(verts)){}
+
     public:
 
-        Graph(std::unique_ptr<IDictionary<Id, VertexPtr>> verts = std::make_unique<HashTable<Id, VertexPtr>>()) : vertices(std::move(verts)){}
+        Graph() : Graph(std::make_unique<HashTable<Id, VertexPtr>>()){}
+
+        template <template <typename Key, typename Value> class Dict> static Graph from_any_dict(){
+
+            return Graph(std::make_unique<Dict<Id, VertexPtr>>());
+
+        }
 
         void add_vertex(const Id& id, const T& value){
 

@@ -2971,3 +2971,21 @@ TEST(TestGraphAlgorithms, IsAchievable){
     EXPECT_FALSE(GraphAlgorithms::is_achievable(graph, 1, 4));
 
 }
+
+TEST(TestGraphConstructor, FromNotEmptyIdictionary){
+
+    HashTable<int, int> table;
+
+    table.add(10, 10);
+    table.add(20, 20);
+    table.add(30, 30);
+
+    Graph<int, int, int> graph(table);
+
+    EXPECT_EQ(graph.get_vertex_count(), 3);
+    EXPECT_EQ(graph.get_edge_count(), 0);
+    EXPECT_TRUE(graph.contains_vertex(10));
+    EXPECT_TRUE(graph.contains_vertex(20));
+    EXPECT_TRUE(graph.contains_vertex(30));
+
+}

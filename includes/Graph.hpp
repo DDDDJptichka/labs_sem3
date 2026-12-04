@@ -50,6 +50,19 @@ template <typename Id, typename T, typename E> class Graph{
 
         }
 
+        Graph(const IDictionary<Id, T>& dict) : Graph(){
+
+            const ArraySequence<Id>& keys = dict.get_keys();
+            size_t keys_count = keys.get_length();
+
+            for (size_t i = 0; i < keys_count; ++i){
+
+                add_vertex(keys[i], dict.get(keys[i]));
+
+            }
+
+        }
+
         void add_vertex(const Id& id, const T& value){
 
             if (vertices->contains_key(id)){
@@ -209,7 +222,7 @@ template <typename Id, typename T, typename E> class Graph{
 
             if (!(contains_vertex(id))){
 
-                throw vertex_doesnt_exist("One of the vertices doesn`t exist");
+                throw vertex_doesnt_exist("Vertex doesn`t exist");
 
             }
 
@@ -221,7 +234,7 @@ template <typename Id, typename T, typename E> class Graph{
 
             if (!(contains_vertex(id))){
 
-                throw vertex_doesnt_exist("One of the vertices doesn`t exist");
+                throw vertex_doesnt_exist("Vertex doesn`t exist");
 
             }
 

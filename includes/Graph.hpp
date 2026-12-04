@@ -63,25 +63,25 @@ template <typename Id, typename T, typename E> class Graph{
 
         }
 
-            void add_edge(const Id& id_from, const Id& id_to, const E& value){
+        void add_edge(const Id& id_from, const Id& id_to, const E& value){
 
-                if (!(vertices->contains_key(id_from) && vertices->contains_key(id_to))){
+            if (!(vertices->contains_key(id_from) && vertices->contains_key(id_to))){
 
-                    throw vertex_doesnt_exist("One of the vertices doesn`t exist");
-
-                }
-
-                auto from = vertices->get(id_from);
-                auto to = vertices->get(id_to);
-
-                auto edge = std::make_shared<Edge>(from, to, value);
-
-                from->outgoing_edges.append(edge);
-                to->incoming_edges.append(edge);
-
-                ++adjacency_count;
+                throw vertex_doesnt_exist("One of the vertices doesn`t exist");
 
             }
+
+            auto from = vertices->get(id_from);
+            auto to = vertices->get(id_to);
+
+            auto edge = std::make_shared<Edge>(from, to, value);
+
+            from->outgoing_edges.append(edge);
+            to->incoming_edges.append(edge);
+
+            ++adjacency_count;
+
+        }
 
         void remove_edge(const Id& id_from, const Id& id_to, const E& value){
 

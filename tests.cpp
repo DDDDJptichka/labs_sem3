@@ -10,6 +10,7 @@
 #include "Includes/Command.hpp"
 #include "Includes/Tape.hpp"
 #include "Includes/TuringMachine.hpp"
+#include "Includes/GraphAlgorithms.hpp"
 
 struct NonComparableEdge{
     
@@ -2898,5 +2899,75 @@ TEST(TestGraph, CreateFromDictionary){
     EXPECT_EQ(graph.get_vertex(1), 10);
     EXPECT_EQ(graph.get_vertex(2), 20);
     EXPECT_TRUE(graph.contains_edge(1, 2, 100));
+
+}
+
+TEST(TestGraphAlgorithms, DFS){
+
+    Graph<int, int, int> graph;
+
+    for (int i = 1; i <= 5; ++i){
+
+        graph.add_vertex(i, i * 10);
+
+    }
+
+    graph.add_edge(1, 2, 100);
+    graph.add_edge(1, 3, 100);
+    graph.add_edge(2, 4, 100);
+    graph.add_edge(2, 5, 100);
+
+    auto res = GraphAlgorithms::dfs(graph, 1);
+
+    ASSERT_EQ(res.get_length(), 5);
+
+    EXPECT_EQ(res[0], 1);
+    EXPECT_EQ(res[1], 2);
+    EXPECT_EQ(res[2], 4);
+    EXPECT_EQ(res[3], 5);
+    EXPECT_EQ(res[4], 3);
+
+}
+
+TEST(TestGraphAlgorithms, DFSWithCycle){
+
+    Graph<int, int, int> graph;
+
+    graph.add_vertex(1, 10);
+    graph.add_vertex(2, 20);
+    graph.add_vertex(3, 30);
+
+    graph.add_edge(1, 2, 100);
+    graph.add_edge(2, 3, 100);
+    graph.add_edge(3, 1, 100);
+
+    auto res = GraphAlgorithms::dfs(graph, 1);
+
+    ASSERT_EQ(res.get_length(), 3);
+
+    EXPECT_EQ(res[0], 1);
+    EXPECT_EQ(res[1], 2);
+    EXPECT_EQ(res[2], 3);
+
+}
+
+TEST(TestGraphAlgorithms, IsAchievable){
+
+    Graph<int, int, int> graph;
+
+    graph.add_vertex(1, 10);
+    graph.add_vertex(2, 20);
+    graph.add_vertex(3, 30);
+    graph.add_vertex(4, 40);
+
+    graph.add_edge(1, 2, 100);
+    graph.add_edge(2, 3, 100);
+
+    EXPECT_TRUE(GraphAlgorithms::is_achievable(graph, 1, 2));
+    EXPECT_TRUE(GraphAlgorithms::is_achievable(graph, 1, 3));
+    EXPECT_TRUE(GraphAlgorithms::is_achievable(graph, 1, 1));
+
+    EXPECT_FALSE(GraphAlgorithms::is_achievable(graph, 3, 1));
+    EXPECT_FALSE(GraphAlgorithms::is_achievable(graph, 1, 4));
 
 }
